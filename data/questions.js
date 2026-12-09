@@ -407,7 +407,46 @@ const Q=[
 ["wm_infl",2,"Cash earning 1% when inflation is 3% has a real return of about:",["−2%","+4%","+1%","0%"],"1 − 3 = −2%.",{"type":"num","ans":[-2],"ph":"Percent"}],
 ["wm_infl",2,"Why do long-term investors hold stocks, in part?",["They have historically beaten inflation","They never fall","They have no risk","They pay fixed coupons"],"Real growth over decades."],
 ["wm_infl",2,"Nominal return means:",["The return before adjusting for inflation","The return after taxes","The return after fees","The risk-free rate"],"Real is after inflation."],
-["wm_infl",2,"A bond yields 5% and inflation is 2%. The real yield is about:",["3%","7%","5%","2%"],"5% − 2% = 3%.",{"type":"num","ans":[3],"ph":"Percent"}]
+["wm_infl",2,"A bond yields 5% and inflation is 2%. The real yield is about:",["3%","7%","5%","2%"],"5% − 2% = 3%.",{"type":"num","ans":[3],"ph":"Percent"}],
+// Sales & Trading tier 1 additions: the desk, products, lingo, P&L, risk, revenue
+["mk_day",1,"When does a sales & trading day usually start?",["Before the market opens, with news and prep","At the market close","After lunch","Only when a client calls"],"Prep starts early."],
+["mk_day",1,"The morning meeting is where the desk:",["Shares its market view, key events and trade ideas","Settles last week's trades","Sets the Fed's rate","Underwrites bonds"],"Align on the day."],
+["mk_day",2,"Which is a typical item for a morning meeting?",["Key data releases and earnings due today","The office floor plan","Next year's holiday schedule","The bank's logo"],"Events that can move markets."],
+["mk_day",2,"During the day, sales mainly:",["Calls clients with ideas and prices","Sets prices and manages risk alone","Audits the books","Writes research"],"Sales covers clients; traders run the book."],
+["mk_day",2,"After the market closes, a desk typically:",["Reviews its P&L and risk","Launches new IPOs","Votes on interest rates","Hires analysts"],"End-of-day review."],
+["mk_day",2,"Why do traders read overnight news before the open?",["Prices and risk may have moved while US markets were closed","Exchanges require it","To set the closing price","To count commissions"],"The world doesn't stop overnight."],
+["mk_desk",1,"Which desk trades Treasuries and interest rate swaps?",["Rates","Equities","FX","Commodities"],"Rates."],
+["mk_desk",1,"Which desk trades corporate bonds?",["Credit","Rates","FX","Equities"],"Credit."],
+["mk_desk",1,"Currencies are traded on the:",["FX desk","Rates desk","Credit desk","Equities desk"],"FX."],
+["mk_desk",2,"Oil and gold are traded on the:",["Commodities desk","Rates desk","Credit desk","Equities desk"],"Commodities."],
+["mk_desk",2,"Which desk handles mortgage-backed bonds?",["Securitized products","FX","Equities","Commodities"],"MBS are securitized products."],
+["mk_desk",2,"Stocks and listed options are handled by:",["Equities","Credit","Rates","FX"],"Equities."],
+["mk_desk",2,"Which market trades around the clock and is usually the most liquid?",["FX","Small-cap stocks","Corporate bonds","Municipal bonds"],"Currencies trade almost continuously."],
+["mk_lingo",1,"A client 'hits the bid.' The client is:",["Selling","Buying","Cancelling","Hedging only"],"You sell to the bid."],
+["mk_lingo",1,"A client 'lifts the offer.' The client is:",["Buying","Selling","Cancelling","Underwriting"],"You buy at the offer."],
+["mk_lingo",1,"An 'axe' is:",["A dealer's strong interest in buying or selling a security","A trading fee","A type of bond","A client complaint"],"The dealer wants to move it."],
+["mk_lingo",2,"'Flow' on a desk refers to:",["Client orders passing through the desk","A company's cash flow","The fed funds rate","A bond's coupon"],"Order flow."],
+["mk_lingo",2,"'Color' on a desk means:",["Market commentary and info on activity","A bond's credit rating","A tax category","The color of a screen"],"Who's doing what."],
+["mk_lingo",2,"A client has a large order and the trader sells it in small pieces through the day. This is:",["Working the order","Hitting the bid","Making an axe","Netting"],"Gradual execution avoids moving the price."],
+["mk_lingo",2,"A dealer quotes 99.00 / 99.10. If you buy, you pay:",["99.10 (the offer)","99.00 (the bid)","99.05","99.20"],"Buyers pay the offer."],
+["mk_pnl",1,"You buy 100 shares at $50 and they are now $52. Your unrealized P&L is:",["+$200","+$2","+$5,200","−$200"],"100 × $2 = $200.",{"type":"num","ans":[200],"ph":"Dollars"}],
+["mk_pnl",1,"Unrealized P&L is on positions you:",["Still hold","Have closed","Never opened","Gave away"],"Paper gains and losses."],
+["mk_pnl",2,"You buy 100 shares at $50 and sell at $53. Realized P&L is:",["$300","$3","$5,300","$150"],"100 × $3 = $300.",{"type":"num","ans":[300],"ph":"Dollars"}],
+["mk_pnl",2,"You short 200 shares at $40 and the price falls to $38. Your P&L is:",["+$400","−$400","+$2","−$2"],"200 × $2 = $400 profit.",{"type":"num","ans":[400],"ph":"Dollars"}],
+["mk_pnl",2,"Mark-to-market means valuing positions at:",["Today's market price","What you paid","Next year's expected price","Par"],"Current prices."],
+["mk_pnl",2,"A trader is long 10,000 shares and the price drops $0.50. P&L is:",["−$5,000","+$5,000","−$500","−$50,000"],"10,000 × $0.50 = $5,000 loss.",{"type":"num","ans":[-5000],"ph":"Dollars"}],
+["mk_risk",1,"A risk limit is:",["A cap on how large a position or loss a desk can have","A minimum profit target","A tax","A client's order"],"Keeps risk in check."],
+["mk_risk",1,"A stop-loss means:",["Closing a position when losses reach a set level","Stopping all trading forever","Doubling a losing bet","Waiting until it recovers"],"Cut the loss."],
+["mk_risk",2,"A trader is long $10M of Treasuries and sells Treasury futures against them. This is:",["Hedging","Doubling the risk","Underwriting","Settling"],"An offsetting position."],
+["mk_risk",2,"A hedge is meant to:",["Reduce risk with an offsetting position","Increase profit with more risk","Avoid all costs","Avoid reporting"],"Lower the risk."],
+["mk_risk",2,"A VaR of $1M at 95% confidence means:",["On 95% of days the loss should stay under $1M","The firm will lose exactly $1M","The firm can never lose more than $1M","5% of the firm is at risk"],"A statistical estimate, not a guarantee."],
+["mk_risk",2,"Why do banks set limits on each desk?",["So losses on one desk can't threaten the whole bank","To boost fees","To lower taxes","Because clients ask"],"Contain the damage."],
+["mk_rev",1,"A desk buys a bond at 100.25 and sells it at 100.50. It earns about:",["0.25 per $100 face","0.50 per $100 face","100.25","$1"],"The spread is 0.25.",{"type":"num","ans":[0.25],"ph":"Points"}],
+["mk_rev",1,"Which is a main way a trading desk makes money?",["The bid-ask spread","Deposit interest","Underwriting fees","Management fees"],"Market making."],
+["mk_rev",2,"A broker executes a client's stock order for a fee. That fee is a:",["Commission","Spread","Carry","Haircut"],"Agency pay."],
+["mk_rev",2,"Carry is:",["Interest earned on holdings minus the cost of funding them","A trading commission","A tax","A risk limit"],"What holding the position pays."],
+["mk_rev",2,"A desk holds a bond yielding 5% funded at 4%. Its carry is about:",["1%","9%","5%","4%"],"5% − 4% = 1%.",{"type":"num","ans":[1],"ph":"Percent"}],
+["mk_rev",2,"A bank earns fees for lending shares and financing client trades. This is:",["Financing and service income","Spread income only","Dividends","Underwriting"],"A service revenue line."]
 ];
 // Beginner explanations shown before a topic's first question (and behind the Concept button)
 const PRIMER={
@@ -483,7 +522,13 @@ b_misc:"Doubling problems: work backwards, so one day before full is half full.\
 "wm_comp":"Compounding means you earn returns on your earlier returns. Starting early matters more than saving more later.\nRule of 72: years to double ≈ 72 ÷ yearly return %. At 6%, about 12 years.\nExample: $10,000 at 7% for 10 years ≈ $19,700.",
 "wm_budget":"Before investing, build an emergency fund: about 3 to 6 months of living expenses in cash.\nPay off high-interest debt (like credit cards at 20%+) before investing: paying it off is a guaranteed return equal to the interest rate.\nExample: $3,000 a month of expenses → emergency fund of $9,000–$18,000.",
 "wm_retire":"The 4% rule of thumb: you can withdraw about 4% of your starting portfolio each year (adjusting for inflation) and it should last about 30 years.\nNest egg needed ≈ yearly spending × 25.\nExample: $60,000 a year → about $1.5M.",
-"wm_infl":"Inflation is the rise in prices over time. It eats purchasing power.\nReal return ≈ nominal return − inflation.\nExample: earn 7% while inflation is 3% → about 4% real. Cash that earns less than inflation loses buying power."
+"wm_infl":"Inflation is the rise in prices over time. It eats purchasing power.\nReal return ≈ nominal return − inflation.\nExample: earn 7% while inflation is 3% → about 4% real. Cash that earns less than inflation loses buying power.",
+"mk_day":"A sales & trading day starts before the market opens. Traders and sales read overnight news and data. At the morning meeting the desk shares its market view, the day's key events (data releases, Fed speakers, earnings, auctions) and trade ideas.\nDuring the day, sales calls clients with ideas and prices while traders quote prices and manage risk. After the close, the desk reviews its P&L and risk, then preps for tomorrow.",
+"mk_desk":"Sales & trading is split into desks by product: Rates (Treasuries, swaps), Credit (corporate bonds, CDS), Equities (stocks, options, ETFs), FX (currencies), Commodities (oil, metals, gas) and Securitized products (mortgage and asset-backed bonds).\nEach desk has its own clients, liquidity and risks. FX trades around the clock and is very liquid; a small corporate bond may trade rarely.",
+"mk_lingo":"Desk talk you'll hear:\nBid = the price a dealer will pay. Offer (ask) = the price a dealer will sell at.\nHit the bid = sell at the bid. Lift the offer = buy at the offer.\nAxe = a dealer's strong wish to buy or sell something.\nFlow = client orders passing through the desk.\nColor = market commentary and info on who is trading what.\nWorking an order = trading it gradually, not all at once.",
+"mk_pnl":"P&L means profit and loss. Mark-to-market means valuing positions at today's market price.\nUnrealized P&L is on positions you still hold; realized P&L is locked in when you close them.\nExample: buy 100 shares at $50; they're now $52. Unrealized P&L = 100 × $2 = $200. Sell at $52 and it becomes realized.\nA short position profits when the price falls.",
+"mk_risk":"Risk limits cap how big a position or loss a desk can have. A stop-loss closes a position when losses reach a set level. Hedging means taking an offsetting position to cut risk.\nExample: long $10M of Treasuries, short Treasury futures against it.\nValue at Risk (VaR) estimates how much you could lose in a day at a confidence level: a $1M VaR at 95% means losses should stay under $1M on 95% of days.",
+"mk_rev":"A desk makes money four main ways: 1) the bid-ask spread when it makes markets, 2) commissions when it trades for a client (agency), 3) carry: interest earned on holdings minus the cost of funding them, and 4) financing and service fees.\nExample: buy at 100.25 and sell at 100.50: earn 0.25 per $100 of face."
 };
 
 // Tier 2+ practice questions, keyed by tier key; merged into Q by app.js
