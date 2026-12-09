@@ -283,7 +283,7 @@ const mk=q=>({t:q[0],d:q[1],q:q[2],right:q[3][0],ch:shuffle(q[3]),why:q[4],sa:q[
 function ensureQuest(){if(!S.quest||S.quest.d!==today())S.quest={d:today(),a:0,c:0,l:0,done:[]}}
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("show"),2400)}
 function beep(kind){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const seq={ok:[[660,.07],[990,.1]],no:[[200,.18]],lvl:[[523,.1],[659,.1],[784,.1],[1047,.25]],quest:[[784,.08],[1175,.14]]}[kind]||[];let t=AC.currentTime;seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=kind==="no"?"sawtooth":"triangle";o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9})}catch(e){}}
-function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const box=document.createElement("div");box.className="confetti";const cs=["#17a673","#ffffff","#5b60ff","#ff7a6e","#8fd3ff"];for(let i=0;i<80;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cs[i%cs.length];p.style.animationDelay=Math.random()*.5+"s";p.style.animationDuration=1.6+Math.random()+"s";box.appendChild(p)}document.body.appendChild(box);setTimeout(()=>box.remove(),3200)}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const box=document.createElement("div");box.className="confetti";const cs=["#17a673","#ffffff","#3ddc97","#ff6b78","#7fd1c0"];for(let i=0;i<80;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cs[i%cs.length];p.style.animationDelay=Math.random()*.5+"s";p.style.animationDuration=1.6+Math.random()+"s";box.appendChild(p)}document.body.appendChild(box);setTimeout(()=>box.remove(),3200)}
 function checkQuests(){ensureQuest();QUESTS.forEach(([k,label,goal])=>{if(!S.quest.done.includes(k)&&(S.quest[k]||0)>=goal){S.quest.done.push(k);S.xp=(S.xp||0)+40;if(R)R.qx=(R.qx||0)+40;beep("quest");toast("Quest complete: "+label+" · +40 XP")}})}
 function sky(){const W=1200,H=420;let s="",x=-10,i=0;while(x<W){const w=46+((i*37)%64),h=70+((i*53)%230);s+=`<rect x="${x}" y="${H-h}" width="${w}" height="${h}" fill="currentColor" opacity="${(.35+((i*17)%30)/100).toFixed(2)}"/>`;for(let wy=H-h+12;wy<H-10;wy+=18)for(let wx=x+8;wx<x+w-8;wx+=12)if(((wx*7+wy*3+i)%6)===0)s+=`<rect class="tw" x="${wx}" y="${wy}" width="5" height="7" fill="#17a673" style="animation-delay:${((wx+wy)%40)/10}s"/>`;x+=w+5;i++}
   $("sky").innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true"><circle cx="1050" cy="80" r="34" fill="#fff" opacity=".9"/><circle cx="1036" cy="70" r="34" fill="currentColor" opacity=".35"/>${s}</svg>`}
@@ -356,6 +356,20 @@ function siegeUi(a){const s=S.siege;
 function renderSiege(){const root=$("sgRoot");if(!root)return;const s=S.siege,ng=Object.keys(s.ghosts).length;
   root.innerHTML=`<div class="card sgc"><h2>&gt; SUPERDAY_RUN<i class="sgcur"></i></h2><p>Beat 5 interviewers: Analyst, Associate, VP, MD, Head of Desk. Right answers hurt them, wrong answers cost a life. You have 3 lives. Pick a perk between fights.</p><p class="note"><b>${s.coins}</b> coins · best ${s.best} of 5 · ${s.clears} cleared · ${ng} ghost${ng===1?"":"s"} waiting</p><button class="go" data-sg="start">Start a run</button></div>
   <div class="card sgc"><h2>&gt; TOWER_UPGRADES</h2><p class="note">Cosmetic only. See them on the Practice tab.</p><div class="sgshop">${COSM.map(([id,nm,cost])=>{const own=s.own.includes(id),on=s.eq.includes(id);return `<div class="sgitem"><b>${nm}</b>${own?`<button class="go sm ${on?"":"alt"}" data-sg="eq:${id}">${on?"On":"Off"}</button>`:`<button class="go sm" data-sg="buy:${id}" ${s.coins<cost?"disabled":""}>${cost} coins</button>`}</div>`}).join("")}</div></div>`}
+/* ---- Office walk: move through a floor's rooms, one topic per room ---- */
+const walkRows=id=>Q.filter(q=>q[0]===id&&taught(q[2]));
+function startWalk(){
+  ensureQuest();clearInterval(tick);migrate();
+  const rooms=inArea(sel).filter(id=>unlocked(id)&&walkRows(id).length);
+  if(!rooms.length){toast("No rooms open on this floor yet.");return}
+  R={mode:"walk",area:"Office walk · "+sel,qs:[],i:0,ok:0,combo:0,best:0,xp:0,qx:0,res:[],times:[],sk:{},delta:{},life:true,L0:lvl(S.xp||0),t0:Date.now(),walk:{rooms,r:0,tries:0,st:rooms.map(()=>0),seen:new Set()}};
+  last="walk";document.body.classList.add("playing","tt-run");scrollTo({top:0});walkPush();show()}
+function walkPush(){const g=R.walk,id=g.rooms[g.r],rows=walkRows(id);let c=rows.filter(q=>!g.seen.has(q[2]));if(!c.length)c=rows;const row=pick(c);g.seen.add(row[2]);R.qs.push(mk(row));R.i=R.qs.length-1}
+function walkHit(ok){const g=R.walk;g.tries++;if(ok)g.st[g.r]=1;else if(g.tries>=3)g.st[g.r]=2;$("pips").innerHTML=walkScene()}
+function walkNext(){const g=R.walk;if(g.st[g.r]){g.r++;g.tries=0;if(g.r>=g.rooms.length)return finish()}walkPush();show()}
+function walkScene(){const g=R.walk,n=g.rooms.length;
+  requestAnimationFrame(()=>{const r=$("wkrow"),c=r?.querySelector(".wkd.c");if(r&&c)r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.offsetWidth/2});
+  return `<div class="wk"><div class="wkt">ROOM ${Math.min(g.r+1,n)} OF ${n} · ${esc(TOP[g.rooms[g.r]].name)}</div><div class="wkrow" id="wkrow">${g.rooms.map((id,i)=>{const s=i<g.r||g.st[i]?(g.st[i]===2?"w":"p"):i===g.r?"c":"n";return `<div class="wkd ${s}" title="${esc(TOP[id].name)}"><span>${i+1}</span>${i===g.r?`<i class="wkme"></i>`:""}</div>`}).join("")}</div><div class="wkh">${g.tries&&!g.st[g.r]?"Wrong. Try another one in this room.":g.st[g.r]===1?"Door open. Walk on.":g.st[g.r]===2?"The receptionist waves you through. Review this room later.":"Answer right to open the door."}</div></div>`}
 /* ---- pages ---- */
 const PAGES=["home","tower","lessons","math","review","siege","badges","profile"];let page="home";
 function go(p,push){if(!PAGES.includes(p))p="home";page=p;
@@ -577,7 +591,7 @@ function render(){
   $("detail").innerHTML=`<div class="dhead"><h2>${esc(sel)}</h2><button class="x sm" id="closefloor" aria-label="Close floor">✕</button></div>
   <p class="note" style="margin-top:-8px">${Math.round(avg(sel))}% mastery, ${sel==="Mental math"?Object.keys(MMS).filter(mmPassed).length+" of "+Object.keys(MMS).length+" skills passed":mastered+" of "+ids.length+" topics mastered"}${S.bosses?.[sel]?" · boss beaten ★":""}</p>
   ${tierLadder(sel)}
-  <div class="btns">${playable?`<button class="go" id="play">Play this floor</button>`:lk.map(k=>`<button class="go" data-lesson="${k}" data-unit="${Math.min(lessonDone(k),LESSONS[k].units.length-1)}">Start the ${esc(LESSONS[k].name)} lesson</button>`).join("")}<button class="go lime" id="boss" ${bossOk?"":"disabled"}>${bossOk?"Boss round":"Boss locked · "+Math.round(avg(sel))+"/50%"}</button></div>
+  <div class="btns">${playable?`<button class="go" id="play">Play this floor</button><button class="go alt" id="walk">Walk the office</button>`:lk.map(k=>`<button class="go" data-lesson="${k}" data-unit="${Math.min(lessonDone(k),LESSONS[k].units.length-1)}">Start the ${esc(LESSONS[k].name)} lesson</button>`).join("")}<button class="go lime" id="boss" ${bossOk?"":"disabled"}>${bossOk?"Boss round":"Boss locked · "+Math.round(avg(sel))+"/50%"}</button></div>
   <p class="note">${bossOk?"Boss: 10 questions, 20 seconds each. Get 8 right for +300 XP.":"Boss unlocks at 50% floor mastery."}</p>
   ${lk.length?`<p class="note">${lk.map(k=>esc(LESSONS[k].name)).join(" and ")} topics unlock as you finish their lesson units.</p>`:""}
   ${sel==="Mental math"?`<div class="nx" style="margin:6px 0 12px"><span class="tag">Mental math ladder</span><b>${MM_LEVELS.length} levels, ${Object.keys(MMS).length} skills</b><button class="go sm" data-go="math">Open the Math tab</button></div>`:""}
@@ -613,6 +627,7 @@ function buildRound(mode){
   return quick?shuffle(out):out;
 }
 function start(mode){
+  if(mode==="walk")return startWalk();
   if(mode==="siege")return siegeStart();
   ensureQuest();clearInterval(tick);migrate();
   const sk=mode.startsWith("mm:")?mmSkill(mode.slice(3)):null;
@@ -624,7 +639,7 @@ function start(mode){
 function show(){
   const q=R.qs[R.i],L=!!R.timed,PR=q.pr||PRIMER[q.t];
   $("qArea").textContent=(R.boss?"Boss · ":"")+R.area;
-  $("pips").innerHTML=R.siege?siegeBar():L?`<span class="lscore">${R.ok} right</span>`:R.qs.map((_,i)=>`<span class="pip ${i<R.i?(R.res[i]?"ok":"no"):i===R.i?"now":""}"></span>`).join("");
+  $("pips").innerHTML=R.siege?siegeBar():R.walk?walkScene():L?`<span class="lscore">${R.ok} right</span>`:R.qs.map((_,i)=>`<span class="pip ${i<R.i?(R.res[i]?"ok":"no"):i===R.i?"now":""}"></span>`).join("");
   $("combo").innerHTML=comboHTML(R.combo);
   if(q.card&&!q.primed){R.primer=true;R.locked=true;
     $("qcard").innerHTML=`<div class="tp">Mental math · Level ${R.skill.level} · learn the trick first</div><h3>${esc(q.tn)}</h3><div class="lbody">${esc(q.pr)}</div><div class="btns" style="margin-top:20px"><button class="go" id="primed">${L?"Start the "+R.timed/60+"-minute clock":"Got it, start the drill"} ↵</button></div>`;
@@ -659,14 +674,14 @@ function answer(k){
   else{R.combo=0;if(idk){R.idk=(R.idk||0)+1;S.stats.idk=(S.stats.idk||0)+1}else beep("no");nv=Math.max(0,cur-(idk?5:L?3:8));if(!R.primer&&q.orig){const m0=(S.misses||[]).find(m=>m.q===q.orig);if(m0){m0.n=0;m0.vi=(m0.vi||0)+1;m0.due=addD(today(),1)}}
   else if(!R.primer){S.misses=(S.misses||[]).filter(m=>m.q!==q.q);const mi={t:q.t,q:q.q,a:q.right,at:today(),n:0,due:addD(today(),1),src:R.mode==="lightning"?"Lightning":R.skill?"Math drill":R.mode==="quick"?"Daily desk":R.mode==="review"?"Review":R.boss?"Boss round":"Practice"};if(!QTEXT.has(q.q))mi.x={ch:q.ch||[],why:q.why||"",sa:q.sa||null,tn:q.tn||"",d:q.d||1};S.misses.push(mi);S.misses=S.misses.slice(-150)}}
   if(!R.primer)srsAnswer(q.t,ok);S.topics[q.t]=nv;R.delta[q.t]=(R.delta[q.t]||0)+(nv-cur);
-  checkQuests();if(R.siege)siegeHit(ok,ms,q);
+  checkQuests();if(R.siege)siegeHit(ok,ms,q);if(R.walk)walkHit(ok);
   $("combo").innerHTML=comboHTML(R.combo);if(!L&&!R.siege)siegeFx(ok?"sg-hit":"sg-miss");
   if(L){if(q.sa){const f=document.createElement("div");f.className="sa-fb "+(ok?"ok":"no");f.textContent=ok?"Correct":"Answer: "+q.right;$("saform")?.after(f)}$("pips").innerHTML=`<span class="lscore">${R.ok} right</span>`;setTimeout(()=>{if(R&&R.timed&&R.qs[R.i]===q)next()},ok?300:900);return}
   CUR={q:q.q,right:q.right,why:q.why,topic:q.tn||TOP[q.t]?.name||q.t,picked:k>=0?q.ch[k]:idk?"I don't know":k===-1?"(ran out of time)":(R.given||"(self-graded)"),ok};
   const w=$("why");w.innerHTML=`<b style="color:var(--${ok?"good":"bad"})">${ok?pick(["Correct.","Nailed it.","Clean.","That's the one."]):idk?"Good call not guessing. Here's the answer:":k===-1?"Time's up.":"Not quite."}</b> ${q.sa&&(q.sa.type!=="reveal"||idk)?`${q.sa.type==="mkt"?"True value":"Answer"}: <b>${esc(q.right)}</b>. `:""}${esc(q.why)}<div class="btns" style="margin-top:12px"><button class="go" id="next">${R.i+1<R.qs.length?"Next":"See results"} ↵</button><button class="go alt" id="deeper">Explain deeper</button></div>`;w.classList.add("show");
   $("next").focus();
 }
-function next(){if(!R)return;if(R.siege)return siegeNext();if(R.i+1<R.qs.length){R.i++;show()}else finish()}
+function next(){if(!R)return;if(R.siege)return siegeNext();if(R.walk)return walkNext();if(R.i+1<R.qs.length){R.i++;show()}else finish()}
 const rankHTML=f=>{const k=f>=1?"S":f>=.9?"A":f>=.75?"B":f>=.5?"C":"D";return `<div class="rank r${k}">RANK ${k}</div>`};
 function finish(){
   if(!R)return;clearInterval(tick);migrate();if(R.siege)return siegeEnd();
@@ -791,7 +806,7 @@ document.addEventListener("click",e=>{
   }
   const id=e.target.closest("button")?.id;
   if(id==="play")start("floor");else if(id==="boss")start("boss");else if(id==="quick")start("quick");else if(id==="light")start("lightning");
-  else if(id==="life")lifeline();else if(id==="sgskip")siegeSkip();else if(id==="idk")answer(-2);else if(id==="next")next();else if(id==="again")start(last);else if(id==="home2"||id==="quit")home();
+  else if(id==="walk")start("walk");else if(id==="life")lifeline();else if(id==="sgskip")siegeSkip();else if(id==="idk")answer(-2);else if(id==="next")next();else if(id==="again")start(last);else if(id==="home2"||id==="quit")home();
   else if(id==="mute"){muted=!muted;try{localStorage.setItem("tt-mute",muted?"1":"0")}catch(e){}render()}else if(id==="theme"){dark=curTheme()!=="dark";try{localStorage.setItem("tt-theme",dark?"dark":"light")}catch(e){}document.documentElement.dataset.ttTheme=dark?"dark":"light";render()}
 });
 document.addEventListener("keydown",e=>{
