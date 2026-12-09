@@ -547,6 +547,10 @@ function skyline(L,frac,W,H){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your city: your tower at floor ${L}, and one building per topic area"><circle cx="${W-30}" cy="30" r="18" fill="#fff1b8"/>${far}${t}${city}<rect x="0" y="${G}" width="${W}" height="2" fill="rgba(255,255,255,.25)"/></svg>`}
 function drawSky(){const el=$("hSky");if(!el||!el.clientWidth)return;el.innerHTML=skyline(skyArgs[0],skyArgs[1],el.clientWidth,el.clientHeight)}
 
+function homeTape(){const el=$("hTape");if(!el)return;
+  const weak=T.map(t=>t[0]).filter(i=>i!=="mm"&&i!=="fi_bps"&&unlocked(i)&&topicOpen(i)).sort((a,b)=>pts(a)-pts(b))[0],due=reviewSets().ready.length,acc=S.stats?.a?Math.round(100*S.stats.c/S.stats.a):null;
+  const it=[[`STREAK ${S.streak?.n||0}d`,(S.streak?.n||0)>0],[`ACC ${acc==null?"—":acc+"%"}`,acc==null||acc>=70],[weak?`WEAKEST ${TOP[weak].name.toUpperCase()} ${Math.round(pts(weak))}%`:"WEAKEST —",false],[`DUE ${due}`,due===0],[`LVL ${lvl(S.xp||0)}`,true],[`SIEGE BEST ${S.siege?.best||0}/5`,(S.siege?.best||0)>=3]];
+  const one=it.map(([x,u])=>`<span class="${u?"up":"dn"}">${esc(x)} ${u?"▲":"▼"}</span>`).join("");el.innerHTML=`<div>${one}${one}${one}</div>`}
 function render(){
   ensureQuest();applyCosm();
   const L=lvl(S.xp||0);
@@ -555,7 +559,7 @@ function render(){
   $("hBar").style.width=Math.min(100,((S.xp-lo)/(hi-lo))*100)+"%";
   $("hXp").textContent=L<TITLES.length?`Floor ${L} of 10. ${(S.xp||0).toLocaleString("en-US")} XP, ${(hi-(S.xp||0)).toLocaleString("en-US")} to ${title(L+1)}.`:`Top floor. ${(S.xp||0).toLocaleString("en-US")} XP.`;
   skyArgs=[Math.min(L,10),L<TITLES.length?Math.max(0,Math.min(1,((S.xp||0)-lo)/(hi-lo))):1];drawSky();
-  $("hStreak").textContent=S.streak?.n||0;
+  $("hStreak").textContent=S.streak?.n||0;homeTape();
   $("hAcc").textContent=S.stats?.a?Math.round(100*S.stats.c/S.stats.a)+"%":"—";
   {const ot=T.filter(t=>topicOpen(t[0]));$("hLit").textContent=ot.filter(t=>stars(pts(t[0]))===3).length+"/"+ot.length}
   

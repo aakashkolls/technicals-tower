@@ -450,3 +450,20 @@ button.go.alt{background:transparent;color:var(--ink)}
 .tt-run .pip{background:#14402b;border-radius:2px;transform:skew(-12deg)}.tt-run .pip.ok{background:#35f2a0;box-shadow:0 0 8px rgba(53,242,160,.7)}.tt-run .pip.no{background:#ff4d5e}.tt-run .pip.now{background:#ffb347;box-shadow:0 0 8px #ffb347}
 .rank{display:inline-block;margin:4px 0 8px;padding:4px 14px;border:2px solid currentColor;border-radius:4px;font-weight:700;letter-spacing:.2em;font-size:15px}
 .rank.rS{color:#ffb347;text-shadow:0 0 14px rgba(255,179,71,.8);box-shadow:0 0 18px rgba(255,179,71,.4)}.rank.rA{color:#35f2a0}.rank.rB{color:#8fd3ff}.rank.rC{color:#c8ffe6;opacity:.8}.rank.rD{color:#ff4d5e}
+
+/* ---- Home: terminal desk ---- */
+.tt-home{--bg:#030708;--ink:#c8ffe6;--card:#07170f;--line:#14402b;--mute:#5fa88a;--accent:#35f2a0;--good:#35f2a0;--bad:#ff4d5e;--lime:#35f2a0;--lime-ink:#03140c;--lit:#ffb347;--on:#c8ffe6;--band:#030708;--band2:#07170f;background:#030708;color:#c8ffe6;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.tt-home .band,.tt-home .hero{background:#030708;color:#c8ffe6}
+.tt-home .hero{position:relative}.tt-home .hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(53,242,160,.045) 0 1px,transparent 1px 3px)}
+.tt-home h1,.tt-home h2,.tt-home .num,.tt-home b,.tt-home button{font-family:inherit}
+.tt-home h1{color:#35f2a0;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 22px rgba(53,242,160,.55)}
+.tt-home h2.sec{color:#ffb347;font-size:16px;letter-spacing:.14em}
+.tt-home .hometape{display:block;margin:0;border-top:0}
+.tt-home .xpbar{background:#0b1f17;border:1px solid #14402b;border-radius:2px}.tt-home .xpbar i{background:#35f2a0;border-radius:0;box-shadow:0 0 12px rgba(53,242,160,.7)}
+.tt-home .hst dt{color:#5fa88a;letter-spacing:.14em;font-size:11px;opacity:1}.tt-home .hst dd{color:#ffb347;text-shadow:0 0 14px rgba(255,179,71,.5)}
+.tt-home button.go{border-radius:4px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;background:#35f2a0;color:#03140c;box-shadow:0 0 16px rgba(53,242,160,.35)}
+.tt-home button.go.sun{background:transparent;color:#ffb347;border:1px solid #ffb347;box-shadow:0 0 14px rgba(255,179,71,.25)}
+.tt-home .city{color:#14402b}.tt-home .qt{border-top:1px dashed #14402b}.tt-home .qt .qbar{background:#0b1f17;border-radius:0}.tt-home .qt .qbar i{background:#35f2a0;border-radius:0}
+.tt-home .qt.done .qck{background:#35f2a0;color:#03140c}.tt-home .plan{border-top:1px solid #14402b}
+.tt-home .step{border-bottom:1px dashed #14402b}.tt-home .sn{background:transparent;color:#ffb347;border:1px solid #ffb347;border-radius:3px}
+.tt-home .note,.tt-home .hxp{color:#5fa88a;opacity:1}
