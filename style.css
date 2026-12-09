@@ -1,0 +1,391 @@
+/* VOICE everyday study game: warm, quick, a little proud of your progress
+   IDEA late night on Wall Street: a cobalt city sky, offices lit one window at a time
+   PICTURE your tower in a drawn skyline on Home; the same building, floor by floor, in Practice and Profile
+   COLOUR cobalt sky #2433d6 (night #12164f), white paper, window-light yellow #ffd23f only for earned things and the next action
+   TYPE Schibsted Grotesk 800 for headings and numbers, 400-600 for text
+   LAYOUT laptop: Home is text left, skyline right in one cobalt band; phone: title, skyline, action, then the lists */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1024);--ink:light-dark(#151733,#eceefe);--mute:light-dark(#5d6080,#a2a6c8);
+--band:light-dark(#2433d6,#12164f);--band2:light-dark(#1b27b4,#0d1040);--far:light-dark(#4352ea,#1a2070);--on:#ffffff;--lit:#ffd23f;
+--lime:#ffd23f;--lime-ink:#1f1a00;--card:light-dark(#f3f4fb,#161a3a);--line:light-dark(#e1e3f0,#262a4e);
+--accent:light-dark(#2433d6,#9aa3ff);--btn:light-dark(#2433d6,#4654ff);--bad:light-dark(#d23a2a,#ff7a6b);--good:light-dark(#11804a,#4fd18b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Schibsted Grotesk","Schibsted Grotesk",sans-serif;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+.hero{background:var(--band);color:var(--on)}
+.hero .sub{opacity:.85;margin:8px 0 0;max-width:60ch}
+.hud{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 26px}
+.stat{background:var(--band2);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font:700 26px/1.1 "Schibsted Grotesk",sans-serif}
+.stat span{font-size:13px;opacity:.8}
+.xpbar{height:10px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:10px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--lime);border-radius:99px;transition:width .6s}
+.tower{max-width:760px;margin:0 auto;position:relative}
+.roof{width:46%;margin:0 auto;height:34px;background:var(--band2);border-radius:10px 10px 0 0;position:relative;display:flex;align-items:center;justify-content:center;font:700 13px "Schibsted Grotesk",system-ui,sans-serif;color:var(--lime)}
+.roof:before{content:"";position:absolute;left:50%;bottom:100%;width:3px;height:30px;background:rgba(255,255,255,.5)}
+.roof:after{content:"";position:absolute;left:calc(50% - 4px);bottom:calc(100% + 26px);width:11px;height:11px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime)}
+.floor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--band2);border:0;border-top:3px solid var(--band);padding:12px 16px;cursor:pointer;min-height:64px}
+.floor:hover,.floor:focus-visible{background:#303030;outline:none}
+.floor.sel{box-shadow:inset 4px 0 0 var(--lime)}
+.floor .nm{font:700 16px "Schibsted Grotesk",system-ui,sans-serif;display:block}
+.floor .meta{font-size:13px;opacity:.8}
+.wins{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.win{width:16px;height:20px;border-radius:2px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.win i{position:absolute;left:0;right:0;bottom:0;background:var(--lime)}
+.lvl{font:700 22px "Schibsted Grotesk",system-ui,sans-serif;text-align:right}
+.lvl small{display:block;font:500 12px "Schibsted Grotesk",system-ui,sans-serif;opacity:.8}
+.base{height:18px;background:var(--band2);border-top:3px solid var(--band);border-radius:0 0 6px 6px;width:108%;margin-left:-4%}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.topics{list-style:none;margin:0 0 16px;padding:0}
+.topics li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.topics small{display:block;color:var(--mute);font-size:13px}
+.stars{white-space:nowrap;font-size:15px;color:var(--mute)}.stars b{color:var(--good)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button.go{font:600 16px "Schibsted Grotesk",system-ui,sans-serif;min-height:44px;padding:10px 20px;border-radius:12px;border:0;cursor:pointer;background:light-dark(#2b2fd6,#4b50f2);color:#fff}
+button.go.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.go.lime{background:var(--lime);color:var(--lime-ink)}
+button.go:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.badge{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--mute)}
+.badge b{display:block;font:700 15px "Schibsted Grotesk",system-ui,sans-serif;color:var(--ink)}
+.badge.on{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}.badge.on b{color:var(--lime-ink)}
+.medal{width:26px;height:26px;margin-bottom:6px}
+.feed{list-style:none;padding:0;margin:0}.feed li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.feed li{align-items:center}.feed .xp{font:700 14px "Schibsted Grotesk",system-ui,sans-serif;color:var(--good);white-space:nowrap}
+.note{font-size:13px;color:var(--mute)}
+/* quiz */
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pips{display:flex;gap:5px}.pip{width:22px;height:8px;border-radius:9px;background:rgba(255,255,255,.2)}
+.pip.ok{background:var(--lime)}.pip.no{background:#ff7a6e}.pip.now{background:#fff}
+.combo{font:700 18px "Schibsted Grotesk",system-ui,sans-serif;color:var(--lime);min-width:90px;text-align:right}
+.qcard{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(18px,3vw,32px);max-width:760px;margin:0 auto}
+.qcard .tp{font-size:13px;color:var(--mute);margin-bottom:6px}
+.qcard h3{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:0 0 18px}
+.ch{display:grid;gap:10px}
+.ch button{font:500 16px/1.4 "Schibsted Grotesk",system-ui,sans-serif;text-align:left;min-height:52px;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;gap:12px}
+.ch button:hover:not(:disabled){border-color:var(--accent)}
+.ch button kbd{font:700 13px "Schibsted Grotesk",system-ui,sans-serif;color:var(--mute);padding-top:2px}
+.ch button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.ch button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.why{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:none}
+.why.show{display:block}
+.timer{height:6px;background:var(--line);border-radius:9px;margin-bottom:16px;overflow:hidden;display:none}
+.timer i{display:block;height:100%;background:var(--bad);width:100%}
+.res{text-align:center}.res .big{font:700 clamp(44px,8vw,72px)/1 "Schibsted Grotesk",system-ui,sans-serif;margin:8px 0}
+.lvup{display:inline-block;background:var(--lime);color:var(--lime-ink);font:700 15px "Schibsted Grotesk",system-ui,sans-serif;padding:8px 14px;border-radius:99px;margin:8px 0}
+.float{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:700 34px "Schibsted Grotesk",system-ui,sans-serif;color:var(--lime);text-shadow:0 2px 0 #1a1d6e;pointer-events:none;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-140%);opacity:0}}
+.hero{position:relative;overflow:hidden}.hero>.wrap{position:relative;z-index:1}
+.sky{position:absolute;left:0;right:0;bottom:0;height:34%;color:#0b0e4a;pointer-events:none;opacity:.55}
+.sky .tw{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.15}}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mute{font:600 13px "Schibsted Grotesk",system-ui,sans-serif;min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
+.desk{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin:0 0 30px}
+.play-card{background:var(--lime);color:var(--lime-ink);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.play-card p{margin:2px 0 0}
+.go.dark{background:#12131a;color:var(--lime)}.go.ghost{background:transparent;color:var(--lime-ink);border:2px solid rgba(26,34,0,.35)}
+.note2{font-size:13px;opacity:.8}
+.quests{background:var(--band2);border-radius:18px;padding:18px}
+.quests>div:first-child{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;font-size:14px}
+.qrow.done{opacity:.7}.qbar,.tbar{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.qbar i,.tbar i{display:block;height:100%;background:var(--lime);border-radius:9px}
+.tbar{background:var(--line);margin-top:6px;max-width:220px}.tbar i{background:var(--accent)}
+.win.lit{box-shadow:0 0 8px rgba(212,255,58,.7)}
+.me{width:20px;height:28px;vertical-align:-7px;margin-right:8px;animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.qmeta .tp{margin:0}
+.life{font:700 13px "Schibsted Grotesk",system-ui,sans-serif;border:2px solid var(--accent);background:transparent;color:var(--ink);border-radius:99px;padding:6px 14px;min-height:36px;cursor:pointer}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin-top:16px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.lhead{display:flex;justify-content:space-between;gap:12px}.lhead h3{font-size:24px;margin:0}.lhead p{margin:4px 0 0}
+.lpct{font-size:28px;color:var(--accent)}
+.units{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.unit{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font:500 15px "Schibsted Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:46px;cursor:pointer}
+.unit .note{margin-left:auto}
+.unit .un{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:var(--line)}
+.unit.done .un{background:var(--good);color:#fff}.unit.cur{border:2px solid var(--accent)}.unit.cur .un{background:var(--band);color:#fff}
+.unit.locked{opacity:.5;cursor:not-allowed}
+.lbody{white-space:pre-wrap;font-size:17px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.concept{white-space:pre-wrap;background:var(--card);border-left:4px solid var(--lime);border-radius:10px;padding:12px 14px;margin:-6px 0 16px;font-size:15px}
+.concept[hidden]{display:none}
+.lock{font-size:13px;color:var(--mute);white-space:nowrap}
+.mmlvl{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:12px}.mmlvl.off{opacity:.55}.mmh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.mmlvl .topics li{align-items:center}.mmlvl .topics li:last-child{border-bottom:0}
+.tutor{position:fixed;inset:0;background:rgba(8,9,20,.6);z-index:70;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.tutor[hidden]{display:none}
+.tbox{background:var(--bg);color:var(--ink);border-radius:18px;width:min(660px,100%);max-height:min(88vh,780px);display:flex;flex-direction:column;padding:18px;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+@media(min-width:700px){.tutor{align-items:center}}
+.thead{display:flex;justify-content:space-between;align-items:center}
+.x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+.tq{margin:0;font-weight:600}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.tchips[hidden]{display:none}
+.tlog{overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;min-height:140px}
+.m{padding:12px 14px;border-radius:12px;white-space:pre-wrap;line-height:1.55}
+.m.bot{background:var(--card);border:1px solid var(--line)}
+.m.user{background:var(--band);color:#fff;align-self:flex-end;max-width:85%}
+#tform{display:flex;gap:8px}#tin{flex:1;font:16px "Schibsted Grotesk",system-ui,sans-serif;min-height:46px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+#tin:focus{outline:none;border-color:var(--accent)}
+.tfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.go.sm{min-height:38px;padding:6px 14px;font-size:14px;flex:none}
+.saf{display:flex;gap:10px;flex-wrap:wrap}
+#sain{flex:1 1 200px;font:600 22px "Schibsted Grotesk",system-ui,sans-serif;min-height:56px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+#sain:focus{outline:none;border-color:var(--accent)}
+#sain.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}#sain.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.sa-ans{background:var(--card);border:2px solid var(--good);border-radius:12px;padding:14px 16px;font-weight:600}
+.sa-fb{margin-top:10px;font:700 16px "Schibsted Grotesk",system-ui,sans-serif}.sa-fb.ok{color:var(--good)}.sa-fb.no{color:var(--bad)}
+.idk{margin-top:10px;width:100%;font:600 15px "Schibsted Grotesk",system-ui,sans-serif;min-height:46px;border-radius:12px;border:2px dashed var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.idk:hover{border-color:var(--accent);color:var(--ink)}.idk kbd{font:700 13px "Schibsted Grotesk",system-ui,sans-serif;margin-left:6px}
+.ch button.gone{opacity:.25;text-decoration:line-through}
+.hint{font-size:13px;color:var(--mute);margin:14px 0 0}
+.lscore{font:700 18px "Schibsted Grotesk",system-ui,sans-serif;color:var(--lime)}
+.xpline{margin:10px 0}.xpbar.dark{background:var(--line);max-width:420px;margin:0 auto 4px}
+.deltas{list-style:none;padding:0;margin:16px auto;max-width:440px;text-align:left}
+.deltas li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.up{color:var(--good)}.down{color:var(--bad)}.deltas b{white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:#12131a;color:var(--lime);padding:12px 18px;border-radius:12px;font:600 15px "Schibsted Grotesk",system-ui,sans-serif;transition:transform .3s;z-index:60;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:fall 2s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{top:105%;transform:rotate(720deg) translateX(60px)}}
+@media(max-width:700px){.desk{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.float{animation:none;opacity:0}.xpbar i{transition:none}.me,.sky .tw{animation:none}.toast{transition:none}}
+@media(max-width:700px){.hud{grid-template-columns:repeat(3,minmax(0,1fr))}.hud .stat:first-child{grid-column:1/-1}.grid2{grid-template-columns:minmax(0,1fr)}.win{width:12px;height:16px}}
+/* app shell + pages */
+.appbar{background:var(--band2);color:#fff;position:sticky;top:0;z-index:40;box-shadow:0 1px 0 rgba(255,255,255,.1)}
+.appbar .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px max(3vw,14px) 0}
+.brand{flex:none;display:flex;align-items:center;gap:8px;font:700 18px "Schibsted Grotesk",system-ui,sans-serif;white-space:nowrap}
+.chip{flex:none;margin-left:auto;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.chip b{font:700 14px "Schibsted Grotesk",system-ui,sans-serif}
+.chip .mute{min-height:34px;padding:5px 12px;font-size:12px}
+.minibar{width:110px;height:5px;border-radius:9px;background:rgba(255,255,255,.18);margin-top:5px;overflow:hidden}.minibar i{display:block;height:100%;background:var(--lime);transition:width .6s}
+.tabs{order:3;flex:1 0 100%;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -6px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;position:relative;display:flex;align-items:center;gap:8px;font:600 15px "Schibsted Grotesk",system-ui,sans-serif;color:rgba(255,255,255,.7);background:transparent;border:0;border-radius:10px 10px 0 0;padding:10px 14px 12px;min-height:46px;cursor:pointer}
+.tab svg{width:18px;height:18px;fill:currentColor;flex:none}
+.tab:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tab[aria-current=page]{color:#fff;box-shadow:inset 0 -3px 0 var(--lime)}
+.cnt{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--lime);color:var(--lime-ink);font:700 12px/20px "Schibsted Grotesk",system-ui,sans-serif;text-align:center}
+body.playing .tabs,body.playing #pages{display:none}
+body.playing .appbar .chip .mute{display:none}
+.page[hidden]{display:none}
+.eyebrow{font:700 13px "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);margin:0}
+.phead{margin-bottom:22px}.phead .sub{color:var(--mute);margin:8px 0 0;max-width:64ch}.hero .phead .sub{color:#fff;opacity:.85}
+.upnext{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:1000px){.upnext{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.upnext{grid-template-columns:minmax(0,1fr)}}
+.nx{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.nx .tag{font:700 12px "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.nx b{font:700 17px/1.25 "Schibsted Grotesk",system-ui,sans-serif}.nx p{margin:0;font-size:14px;color:var(--mute);flex:1}.nx .go{align-self:flex-start;margin-top:6px}
+.mfl{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:12px;align-items:center;padding:9px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px "Schibsted Grotesk",system-ui,sans-serif;text-align:left;cursor:pointer}
+.mfl:hover{background:var(--card)}.mfl .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.mfl .bar i{display:block;height:100%;background:var(--accent)}.mfl .pc{font:700 14px "Schibsted Grotesk",system-ui,sans-serif;text-align:right}
+.linkb{background:none;border:0;color:var(--accent);font:600 14px "Schibsted Grotesk",system-ui,sans-serif;padding:10px 0;cursor:pointer}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.tgrid .card{color:var(--ink);background:var(--bg);position:sticky;top:130px}
+.tgrid .tower{max-width:none;margin:30px 0 0}
+.rsum,.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.rstat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.rstat b{display:block;font:700 28px/1.1 "Schibsted Grotesk",system-ui,sans-serif}.rstat span{font-size:13px;color:var(--mute)}
+.mlist li{flex-direction:column;align-items:stretch;gap:6px}
+.mlist .mq{font-weight:600}.mlist .mrow{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{font:700 11px "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--mute)}.pill.ready{background:var(--lime);color:var(--lime-ink)}
+.mans{background:var(--card);border-left:4px solid var(--good);border-radius:8px;padding:8px 12px;font-size:14px}.mans[hidden]{display:none}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ladder li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid var(--line);font-size:15px}
+.ladder li .dot{width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:12px;font-weight:700}
+.ladder li.got .dot{background:var(--good);color:#fff}.ladder li.now{border:2px solid var(--accent);background:var(--card)}.ladder li.now .dot{background:var(--band);color:#fff}
+.ladder small{color:var(--mute);font-size:13px}
+.mathsum{display:flex;flex-direction:column;justify-content:center;gap:8px}.mathsum .bigp{font:700 34px/1 "Schibsted Grotesk",system-ui,sans-serif}
+.mathsum .bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.mathsum .bar i{display:block;height:100%;background:var(--accent)}
+#quiz{display:none;min-height:calc(100vh - 60px)}
+body.playing #quiz{display:block}
+@media(max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}.tgrid .card{position:static}}
+@media(max-width:760px){
+ .appbar .in{padding:8px 14px;flex-wrap:nowrap}
+ .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;justify-content:space-around;background:var(--band2);padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(255,255,255,.12);z-index:45;overflow:visible}
+ .tab{flex:1 1 0;flex-direction:column;gap:3px;font-size:11px;padding:7px 2px;border-radius:10px;min-height:54px}
+ .tab[aria-current=page]{box-shadow:none;background:rgba(255,255,255,.12)}
+ .cnt{position:absolute;top:3px;left:calc(50% + 4px);min-width:18px;height:18px;line-height:18px;font-size:11px}
+ .brand span{display:none}.minibar{width:80px}
+ body{padding-bottom:80px}body.playing{padding-bottom:0}
+ .mfl{grid-template-columns:minmax(0,1fr) 70px 40px}
+}
+/* simplified home */
+.wrap.narrow{max-width:780px}
+.welcome{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;background:var(--band);color:#fff;border-radius:20px;padding:22px 24px}
+.welcome .wl{flex:1 1 260px}.welcome h1{font-size:clamp(30px,4.5vw,40px);margin:2px 0 10px}.welcome .note{color:#fff;opacity:.8}
+.eyebrow2{font:700 13px "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
+.xpbar.soft{margin:0 0 6px;max-width:360px}
+.wstats{display:flex;gap:22px;align-items:center}.wstats div{display:flex;flex-direction:column}.wstats b{font:700 26px/1.1 "Schibsted Grotesk",system-ui,sans-serif}.wstats span{font-size:13px;opacity:.8}
+.daily{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--lime);color:var(--lime-ink);border-radius:18px;padding:18px 22px;margin:16px 0 8px}
+.daily b{font:700 22px "Schibsted Grotesk",system-ui,sans-serif}.daily p{margin:2px 0 0}
+h2.sec{font-size:20px;margin:30px 0 12px}
+.plan{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.sn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);font:700 14px "Schibsted Grotesk",system-ui,sans-serif}
+.sx .tag{font:700 11px "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.sx b{display:block;font:700 16px/1.3 "Schibsted Grotesk",system-ui,sans-serif}.sx p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.qbox{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:4px 18px}
+.qbox summary,.ulist summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;font-weight:600}
+.qbox summary::-webkit-details-marker,.ulist summary::-webkit-details-marker,.mmlvl summary::-webkit-details-marker{display:none}
+.qbox summary:after,.ulist summary:after{content:"▾";color:var(--mute);margin-left:auto}.qbox[open] summary:after,.ulist[open] summary:after{content:"▴"}
+.qbox .qbar{background:var(--line)}.qbox .qbar i{background:var(--accent)}.qbox .qrow{padding:6px 0 12px}
+.lbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.lbar i{display:block;height:100%;background:var(--accent)}
+.ulist summary{padding:6px 0;font-size:14px;color:var(--accent)}
+.ulist .units{margin-top:6px}
+.mmlvl summary{cursor:pointer;list-style:none;padding:4px 24px 4px 0;position:relative}.mmlvl[open] summary{margin-bottom:6px}
+.mmlvl summary:after{content:"▾";color:var(--mute);position:absolute;right:0;top:6px}.mmlvl[open] summary:after{content:"▴"}
+@media(max-width:560px){.step{grid-template-columns:28px minmax(0,1fr);}.step .go{grid-column:2;justify-self:start}.wstats{gap:16px}}
+/* practice detail, zones, review, badges */
+.pick{padding:30px 10px;text-align:center}.pick b{font:700 20px "Schibsted Grotesk",system-ui,sans-serif}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.x.sm{width:38px;height:38px;font-size:15px;flex:none}
+.zone{border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:22px}
+.zhead h2{margin:4px 0 4px}.zhead .note{margin:0 0 14px}
+.zone .mathsum{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+.zone .mathsum .bigp{font-size:26px}
+.zone.bonus{background:var(--lime);color:var(--lime-ink);border:0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.zone.bonus .note{color:var(--lime-ink);opacity:.85}.zone.bonus .eyebrow2{color:var(--lime-ink);opacity:.7}.zone.bonus .zhead{flex:1 1 300px}.zone.bonus .zhead .note{margin:0}
+.sect{border:1px solid var(--line);border-radius:16px;padding:4px 18px;margin-bottom:14px}
+.sect>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:14px 0}.sect>summary::-webkit-details-marker{display:none}
+.sect>summary .st{font:700 20px "Schibsted Grotesk",system-ui,sans-serif}.sect>summary:after{content:"▾";margin-left:auto;color:var(--mute)}.sect[open]>summary:after{content:"▴"}
+.chips,.seg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chipb,.segb{font:600 14px "Schibsted Grotesk",system-ui,sans-serif;min-height:38px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chipb span,.segb span{color:var(--mute);margin-left:4px}
+.chipb[aria-pressed=true],.segb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}.chipb[aria-pressed=true] span,.segb[aria-pressed=true] span{color:var(--bg);opacity:.8}
+.segb{font-size:15px;padding:8px 18px}
+.bgh{font-size:15px;margin:22px 0 10px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.bprog{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}.bprog i{display:block;height:100%;background:var(--accent)}
+.bnum{display:block;font-size:12px;margin-top:4px}
+@media(max-width:600px){.zone .mathsum{grid-template-columns:auto minmax(0,1fr)}.zone .mathsum .note{grid-column:1/-1}}
+/* math header + lightning */
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.mhead h1{margin:0}
+.bolt{display:flex;align-items:center;gap:12px;background:var(--lime);color:var(--lime-ink);border:0;border-radius:16px;padding:10px 10px 10px 14px;cursor:pointer;font:inherit;text-align:left;box-shadow:0 8px 24px rgba(180,220,40,.28);transition:transform .15s,box-shadow .15s}
+.bolt:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(180,220,40,.4)}.bolt:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.bolt .bi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--lime-ink);color:var(--lime)}
+.bolt b{display:block;font:700 17px "Schibsted Grotesk",system-ui,sans-serif}.bolt small{display:block;font-size:13px;opacity:.8;margin-top:1px}
+.bolt .bplay{background:var(--lime-ink);color:var(--lime);border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;white-space:nowrap;margin-left:6px}
+@media(max-width:600px){.bolt{width:100%}.bolt .bplay{margin-left:auto}}
+/* career tower */
+.ctower{max-width:460px;margin:14px auto 0;display:flex;flex-direction:column;align-items:center}
+.cspire{width:34%;height:36px;background:var(--band2);border-radius:12px 12px 0 0;position:relative;display:grid;place-items:center;margin-top:44px}
+.cspire span{font:700 11px "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);text-align:center}
+.cspire:before{content:"";position:absolute;left:50%;bottom:100%;width:3px;height:34px;background:var(--band2);transform:translateX(-50%)}
+.cspire:after{content:"";position:absolute;left:50%;bottom:calc(100% + 30px);width:12px;height:12px;border-radius:50%;background:var(--lime);transform:translateX(-50%);box-shadow:0 0 16px var(--lime);animation:beacon 2s ease-in-out infinite}
+@keyframes beacon{50%{opacity:.35}}
+.cfl{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--band2);color:#fff;border-top:3px solid var(--band);padding:9px 14px;position:relative}
+.cfl.w1{width:68%}.cfl.w2{width:82%}.cfl.w3{width:94%}
+.cspire+.cfl{border-radius:10px 10px 0 0}
+.cn{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 13px "Schibsted Grotesk",system-ui,sans-serif;background:rgba(255,255,255,.1)}
+.ct b{display:block;font:600 14px "Schibsted Grotesk",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw{display:flex;gap:4px;margin-top:5px}.cw i{width:12px;height:9px;border-radius:2px;background:rgba(255,255,255,.12)}
+.cw i.on{background:var(--lime);box-shadow:0 0 6px rgba(212,255,58,.6)}
+.cx{font-size:12px;color:rgba(255,255,255,.65);white-space:nowrap}
+.cfl.got .cn{background:var(--lime);color:var(--lime-ink)}.cfl.got .cx{color:var(--lime);font-weight:700}
+.cfl.next{background:light-dark(#4a4a4a,#151515)}.cfl.next b{color:rgba(255,255,255,.6)}
+.cfl.now{box-shadow:inset 0 0 0 3px var(--lime);z-index:1}.cfl.now .cn{background:#fff;color:var(--band2)}
+.cfl.now em{font-style:normal;font:700 12px "Schibsted Grotesk",system-ui,sans-serif;background:var(--lime);color:var(--lime-ink);padding:4px 9px;border-radius:99px;letter-spacing:.04em;text-transform:uppercase}
+.cbase{width:100%;height:22px;background:var(--band);border-radius:0 0 8px 8px;position:relative;display:flex;justify-content:center}
+@media(max-width:600px){.cfl.w1{width:80%}.cfl.w2{width:90%}.cfl.w3{width:97%}}
+.door{width:34px;height:20px;margin-top:-18px;background:var(--lime);border-radius:6px 6px 0 0;opacity:.9}
+/* home quests top */
+.qbox.top{margin:0 0 18px}
+/* practice drawer */
+.tgrid{display:block;max-width:820px;margin:0 auto}
+.tgrid .tower{margin:58px 0 0}
+.floor{scroll-margin-top:140px}
+.hint{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:6px 14px 6px 10px;font-weight:600;font-size:14px}
+.hint[hidden]{display:none}.harr{display:inline-block;color:var(--lime);font-weight:800;animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(4px)}}
+.tgrid #detail{position:static;background:var(--bg);color:var(--ink);margin:0 12px 6px;border-radius:0 0 18px 18px;border-top:4px solid var(--lime);padding:18px 22px 10px;box-shadow:0 14px 30px rgba(0,0,0,.28);animation:drop .25s ease-out}
+.tgrid #detail[hidden]{display:none}.tgrid #detail h2{margin:0}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+@media(max-width:600px){.tgrid #detail{margin:0 4px 6px;padding:16px 16px 8px}}
+/* review list */
+.mlist li{display:block;padding:0;border-bottom:1px solid var(--line)}.mlist li:last-child{border-bottom:0}
+.mi>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:10px minmax(0,1fr) auto;column-gap:14px;row-gap:3px;align-items:center;padding:12px 8px;border-radius:12px}
+.mi>summary::-webkit-details-marker{display:none}.mi>summary:hover{background:var(--card)}
+.mi>summary:after{content:"▾";color:var(--mute);grid-column:3;grid-row:1/3}.mi[open]>summary:after{content:"▴"}
+.mdot{width:9px;height:9px;border-radius:50%;background:var(--mute);grid-row:1/3;opacity:.6}.mdot.ready{background:var(--lime);opacity:1;box-shadow:0 0 8px var(--lime)}.mdot.drill{background:var(--accent);opacity:1}
+.mlist li.mgrp{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:22px 8px 8px;border-bottom:1px solid var(--ink);font-size:14px}.mlist li.mgrp:first-child{padding-top:4px}.mlist li.mgrp span{font-size:13px;color:var(--mute)}
+.mi .mq{font-weight:600;font-size:15px;line-height:1.35}.mi .mt{grid-column:2;font-size:13px;color:var(--mute)}
+.mbody{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 8px 14px 32px}.mbody .mans{flex:1 1 220px}
+/* home quest tiles */
+.qhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.qhead .sec{margin-bottom:12px}
+.qtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.qt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.qt b{font-size:14px;font-weight:600}.qt .num{font-size:13px;color:var(--mute)}
+.qt .qck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800}
+.qt .qbar{grid-column:1/-1;height:6px;background:var(--line)}.qt .qbar i{background:var(--accent)}
+.qt.done{background:var(--card)}.qt.done .qck{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}.qt.done .qbar i{background:var(--good)}.qt.done b{color:var(--mute)}
+@media(max-width:700px){.qtiles{grid-template-columns:minmax(0,1fr)}}
+/* night palette overrides */
+h1,h2,h3,.num{font-weight:800;letter-spacing:-.02em}
+.eyebrow,.eyebrow2,.tag,.pill,.bgh,.cfl.now em,.nx .tag,.sx .tag{text-transform:none;letter-spacing:0}
+.pill{font-size:12px}
+.win.lit,.cw i.on,.mdot.ready{box-shadow:none}
+.win i,.cw i.on,.xpbar i,.minibar i{background:var(--lit)}
+.pip.ok{background:var(--good)}
+.roof:after,.cspire:after{box-shadow:none;animation:none}.roof{height:22px}
+.play-card{box-shadow:none}.float{text-shadow:none}.harr{animation:none}.me{animation:none}
+.tgrid #detail{box-shadow:0 10px 28px rgba(8,12,60,.3)}
+.toast{background:var(--ink);color:var(--bg)}
+button.go{background:var(--btn);color:#fff}button.go:hover{filter:brightness(1.1)}
+button.go.alt{background:transparent;color:var(--ink)}
+.go.dark{background:var(--ink);color:var(--bg)}
+.go.sun{background:var(--lit);color:var(--lime-ink)}
+.appbar{background:var(--band2)}
+.floor:hover,.floor:focus-visible{background:light-dark(#2230cc,#151a58)}
+.cfl.next{background:light-dark(#4250dc,#11154a)}.cfl.next b{color:rgba(255,255,255,.7)}
+.cfl.now .cn{color:var(--band2)}
+.bolt,.bolt:hover{box-shadow:none;transform:none}
+.bolt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.bolt:hover{border-color:var(--accent)}
+.bolt .bi{background:var(--band);color:var(--lit)}.bolt .bplay{background:var(--lit);color:var(--lime-ink)}
+/* home skyline hero */
+.city .pc{font-weight:600}
+.bld{cursor:pointer;outline:none}.bld:hover .bb,.bld:focus-visible .bb{fill:light-dark(#1420a0,#1a2070)}
+.pop{animation:lite .4s both}@keyframes lite{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+/* plan as a shift schedule */
+.plan{border:0;border-radius:0;border-top:2px solid var(--ink)}
+.step{grid-template-columns:52px minmax(0,1fr) auto;padding:16px 0;gap:16px}
+.sn{width:auto;height:auto;background:none;border:0;border-radius:0;font:800 34px/1 "Schibsted Grotesk",system-ui,sans-serif;color:var(--accent);place-items:start}
+.sx b{font-size:17px}
+@media(max-width:560px){.step{grid-template-columns:40px minmax(0,1fr)}.sn{font-size:28px}}
+.homehero{padding-bottom:0}
+.hl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end;margin-bottom:14px}
+.hl h1{font-size:clamp(40px,6vw,64px);line-height:1;margin:0 0 16px}
+.hl .xpbar{max-width:420px;height:8px;margin:0}
+.hxp{margin:10px 0 0;font-size:15px;opacity:.85}
+.hst{display:flex;gap:28px;margin:0 0 18px;padding:0}
+.hst div{display:flex;flex-direction:column-reverse}.hst dt{font-size:13px;opacity:.8}.hst dd{margin:0;font-size:28px;font-weight:800;line-height:1.1}
+.hcta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hcta .go{min-height:52px;padding:12px 26px;font-size:17px;font-weight:700}.hcta span{font-size:14px;opacity:.85}
+@media(max-width:760px){.hl{grid-template-columns:minmax(0,1fr)}}
+.city{position:relative;height:300px}
+.city svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.city text{font:700 14px "Schibsted Grotesk",system-ui,sans-serif}
+@media(max-width:760px){.city{height:290px}}
+/* unslop: fewer boxes, figures set as type */
+.rstat{background:none;border:0;border-radius:0}
+.rsum .rstat{border-top:2px solid var(--ink);padding:10px 0 0}
+.pstats{grid-template-columns:minmax(0,1fr);gap:0}
+.pstats .rstat{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:11px 0}
+.pstats .rstat b{font-size:18px}.pstats .rstat span{font-size:15px;color:var(--ink)}
+.qtiles{gap:0 24px}
+.qt{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 4px;background:none}
+.qt.done{background:none}
+.zone{border:0;padding:0}
+.zone .mathsum{background:none;padding:0 0 10px;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:4px}
+.nx{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 0}
+
+.win.fading{outline:1.5px dashed rgba(255,255,255,.8);outline-offset:1px}
+.tladder{display:grid;gap:8px;margin:10px 0 14px}.trow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px;justify-items:start}.trow.off{opacity:.62}.trow .th{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;width:100%}.trow .lbar{width:100%}
+.lcard.lock{opacity:.66}.lareah{margin:30px 0 0}.ltier{margin-top:14px}.ltier .tag{font-weight:700;font-size:13px;color:var(--mute)}
+.mpg{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.mpg i{width:7px;height:7px;border-radius:50%;border:1px solid var(--mute);display:inline-block}.mpg i.on{background:var(--lime);border-color:var(--lime)}
+.med{font-size:11px;font-weight:700;border-radius:9px;padding:1px 8px;margin-left:8px;vertical-align:middle}.med.m1{background:#cd7f32;color:#fff}.med.m2{background:#c9ced6;color:#222}.med.m3{background:#ffd23f;color:#222}
+.spark{vertical-align:middle;color:var(--mute);margin-left:6px}
+.mmx{margin:0 0 14px}.mmx .btns{gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.hm{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;max-width:440px;margin:10px 0}.hm span{aspect-ratio:1;border-radius:2px;font-size:9px;display:flex;align-items:center;justify-content:center;color:var(--mute);min-width:0}.hm .hl{background:none}.hm .h0{background:var(--line)}.hm .h1{background:rgba(23,166,115,.5)}.hm .h2{background:rgba(255,210,63,.75)}.hm .h3{background:rgba(255,150,70,.9)}.hm .h4{background:rgba(255,92,80,.95)}
+.hdue{font-weight:700;opacity:1!important}
