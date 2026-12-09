@@ -372,11 +372,11 @@ function practiceFor(){const due=new Set(dueTopics());
 function lessonPractice(){const ts=LS?.pt||[];LS=null;startWalk(ts,"Practice · lesson topics","mix")}
 // A floor's walk = the topics you already know there, weakest first (max 6)
 const walkRooms=()=>{const c=inArea(sel).filter(id=>topicOpen(id)&&walkRows(id).length);return[...c.filter(i=>pts(i)<80),...c.filter(i=>pts(i)>=80)]};
-function startWalk(rooms=walkRooms(),label="Office walk · "+sel,mode="walk"){
+function startWalk(rooms=walkRooms(),label="Practice · "+sel,mode="walk"){
   ensureQuest();clearInterval(tick);migrate();
   if(!rooms.length){toast("No rooms open on this floor yet.");return}
   const all=rooms;rooms=all.slice(0,6);const av=avgPts(rooms);
-  R={mode:"walk",area:label,qs:[],i:0,ok:0,combo:0,best:0,xp:0,qx:0,res:[],times:[],sk:{},delta:{},life:true,L0:lvl(S.xp||0),t0:Date.now(),walk:{rooms,more:all.slice(6),lv:av<35?1:av<65?2:3,streak:0,r:0,tries:0,st:rooms.map(()=>0),seen:new Set()}};
+  R={mode:"walk",area:label,qs:[],i:0,ok:0,combo:0,best:0,xp:0,qx:0,res:[],times:[],sk:{},delta:{},life:true,L0:lvl(S.xp||0),t0:Date.now(),walk:{area:mode==="walk"?sel:TOP[rooms[0]]?.area,rooms,more:all.slice(6),lv:av<35?1:av<65?2:3,streak:0,r:0,tries:0,st:rooms.map(()=>0),seen:new Set()}};
   last=mode;document.body.classList.add("playing","tt-run");$("wkscene")?.remove();scrollTo({top:0});walkPush();show();walkDraw(false)}
 function walkPush(){const g=R.walk,id=g.rooms[g.r],rows=walkRows(id);let c=rows.filter(q=>!g.seen.has(q[2]));if(!c.length)c=rows;const dm=Math.min(...c.map(x=>Math.abs(x[1]-g.lv))),row=pick(c.filter(x=>Math.abs(x[1]-g.lv)===dm));g.seen.add(row[2]);const x=mk(row);x.primed=true;R.qs.push(x);R.i=R.qs.length-1}
 function walkHit(ok){const g=R.walk;g.tries++;if(ok){if(++g.streak>=2&&g.lv<3){g.lv++;g.streak=0}}else{g.streak=0;if(g.lv>1)g.lv--}if(ok)g.st[g.r]=1;else if(g.tries>=3)g.st[g.r]=2;$("pips").innerHTML=walkScene();walkDraw(false)}
@@ -386,15 +386,29 @@ function walkNext(){const g=R.walk;if(g.moving)return;
   if(g.r>=g.rooms.length){if(g.more.length&&R.ok/R.res.length>=.7){const add=g.more.splice(0,3);g.rooms.push(...add);g.st.push(...add.map(()=>0));$("wkscene")?.remove();g.r--;walkDraw(false);g.r++;void $("wktrack").offsetWidth;toast("Going well. More rooms ahead.")}else{g.r=g.rooms.length-1;return finish()}}
   g.moving=true;R.locked=true;R.primer=true;$("pips").innerHTML=walkScene();walkDraw(true);
   setTimeout(()=>{if(R&&R.walk===g){g.moving=false;R.primer=false;walkPush();show()}},900)}
+// One world per floor. Same walk engine, different place, words and movement.
+const WK_TH={
+ "How Finance Works":{c:"office",n:"ROOM",ask:"Answer right to open the door.",bad:"Wrong. Try another one in this room.",ok:"Door open. Press next to walk on.",wave:"The receptionist waves you through. Review this room later.",mv:"Walking to the next room…"},
+ "Sales & Trading":{c:"floor",n:"DESK",ask:"Call it right to fill the order.",bad:"Missed. Another order from this desk.",ok:"Order filled. Press next for the next desk.",wave:"The desk head covers you. Review this desk later.",mv:"Heading to the next desk…"},
+ "Fixed Income":{c:"curve",n:"POINT",rise:14,ask:"Answer right to climb the curve.",bad:"Slipped. Another one at this point.",ok:"Higher yield. Press next to climb.",wave:"You slid up anyway. Review this point later.",mv:"Climbing the yield curve…"},
+ "Macro & Fed":{c:"fed",n:"HALL",ask:"Answer right to pass the checkpoint.",bad:"Not quite. The chair asks again.",ok:"Cleared. Press next to enter the next hall.",wave:"The chair moves on. Review this one later.",mv:"Crossing the marble hall…"},
+ "Valuation":{c:"stones",n:"STONE",ask:"Answer right to reach the next stone.",bad:"You wobble. Another one on this stone.",ok:"Solid footing. Press next to hop on.",wave:"A current carries you across. Review this stone later.",mv:"Hopping…"},
+ "Accounting":{c:"vault",n:"VAULT",ask:"Balance the books to open the vault.",bad:"Doesn't balance. Try another entry.",ok:"Books balance. Press next for the next vault.",wave:"The auditor lets it slide. Review this vault later.",mv:"Down the archive hall…"},
+ "Asset Management":{c:"garden",n:"PLOT",ask:"Answer right and the position grows.",bad:"It wilts. Try another one on this plot.",ok:"In bloom. Press next for the next plot.",wave:"Left to grow slowly. Review this plot later.",mv:"Walking the rows…"},
+ "Wealth Management":{c:"lounge",n:"SUITE",ask:"Answer right to win the client over.",bad:"The client frowns. Try another one.",ok:"Client impressed. Press next for the next suite.",wave:"The partner steps in. Review this suite later.",mv:"Crossing the manor…"},
+ "Brain teasers":{c:"dungeon",n:"CELL",ask:"Solve it to unlock the door.",bad:"The lock holds. Try another riddle.",ok:"Unlocked. Press next to go deeper.",wave:"The guard lets you pass. Review this cell later.",mv:"Deeper into the dungeon…"}
+};
+const wkTheme=a=>WK_TH[a]||WK_TH["How Finance Works"];
 const WKC=190,wkShort=s=>s.length>22?s.slice(0,21)+"…":s;
-function walkDraw(walking){const g=R.walk;let el=$("wkscene");
-  if(!el){el=document.createElement("div");el.id="wkscene";el.className="wkscene";$("qcard").before(el);
-    el.innerHTML=`<div class="wktrack" id="wktrack" style="width:${g.rooms.length*WKC}px">${g.rooms.map((id,i)=>`<div class="wkroom k${i%5}" style="left:${i*WKC}px"><div class="wksign">${i+1} · ${esc(wkShort(TOP[id].name))}</div><b class="wkwin"></b><b class="pr"></b><b class="pr2"></b><div class="wkdoor" id="wkd${i}"></div></div>`).join("")}</div><div class="wkme" id="wkme"><i class="h"></i><i class="b"></i><i class="l1"></i><i class="l2"></i></div>`}
-  const x=el.clientWidth/2-(g.r+.5)*WKC;$("wktrack").style.transform=`translateX(${x}px)`;
+function walkDraw(walking){const g=R.walk,th=wkTheme(g.area);let el=$("wkscene");
+  if(!el){el=document.createElement("div");el.id="wkscene";el.className="wkscene th-"+th.c;$("qcard").before(el);
+    el.innerHTML=`<div class="wktrack" id="wktrack" style="width:${g.rooms.length*WKC}px">${g.rooms.map((id,i)=>`<div class="wkroom k${i%5}" style="left:${i*WKC}px;top:${-(th.rise||0)*i}px"><div class="wksign">${i+1} · ${esc(wkShort(TOP[id].name))}</div><b class="wkwin"></b><b class="pr"></b><b class="pr2"></b><div class="wkdoor" id="wkd${i}"></div></div>`).join("")}</div><div class="wkme" id="wkme"><i class="h"></i><i class="b"></i><i class="l1"></i><i class="l2"></i></div>`}
+  const x=el.clientWidth/2-(g.r+.5)*WKC;$("wktrack").style.transform=`translate(${x}px,${(th.rise||0)*g.r}px)`;
   g.rooms.forEach((_,i)=>{const d=$("wkd"+i);if(d){d.classList.toggle("o",g.st[i]===1);d.classList.toggle("w",g.st[i]===2)}});
   const me=$("wkme");me.classList.toggle("walking",!!walking);if(walking)setTimeout(()=>me.classList.remove("walking"),880)}
-function walkScene(){const g=R.walk,n=g.rooms.length;
-  return `<div class="wk"><div class="wkt">ROOM ${g.r+1} OF ${n} · ${esc(TOP[g.rooms[g.r]].name)}</div><div class="wkh">${g.moving?"Walking to the next room…":g.tries&&!g.st[g.r]?"Wrong. Try another one in this room.":g.st[g.r]===1?"Door open. Press next to walk on.":g.st[g.r]===2?"The receptionist waves you through. Review this room later.":"Answer right to open the door."}</div></div>`}
+function walkScene(){const g=R.walk,n=g.rooms.length,th=wkTheme(g.area);
+  return `<div class="wk"><div class="wkt">${th.n} ${g.r+1} OF ${n} · ${esc(TOP[g.rooms[g.r]].name)}</div><div class="wkh">${g.moving?th.mv:g.tries&&!g.st[g.r]?th.bad:g.st[g.r]===1?th.ok:g.st[g.r]===2?th.wave:th.ask}</div></div>`}
+addEventListener("resize",()=>{if(R?.walk&&$("wkscene"))walkDraw(false)});
 /* ---- pages ---- */
 const PAGES=["home","tower","lessons","math","review","siege","badges","profile"];let page="home";
 function go(p,push){if(!PAGES.includes(p))p="home";page=p;
@@ -679,7 +693,7 @@ function show(){
   if(L){$("tm").style.display="block";$("tmi").style.width=Math.max(0,(1-(Date.now()-R.t0)/(R.timed*1000))*100)+"%"}
   if(R.boss){$("tm").style.display="block";const t0=Date.now();clearInterval(tick);tick=setInterval(()=>{const f=1-(Date.now()-t0)/20000;$("tmi").style.width=Math.max(0,f*100)+"%";if(f<=0){clearInterval(tick);answer(-1)}},100)}
   R.locked=false;R.given="";R.qt=Date.now();
-  if(q.sa&&q.sa.type!=="reveal")$("sain")?.focus();
+  if(q.sa&&q.sa.type!=="reveal")$("sain")?.focus(R.walk?{preventScroll:true}:undefined);
 }
 function lifeline(){
   if(!R||!R.life||R.locked||R.qs[R.i].sa)return;R.life=false;const q=R.qs[R.i];
@@ -705,7 +719,7 @@ function answer(k){
   if(L){if(q.sa){const f=document.createElement("div");f.className="sa-fb "+(ok?"ok":"no");f.textContent=ok?"Correct":"Answer: "+q.right;$("saform")?.after(f)}$("pips").innerHTML=`<span class="lscore">${R.ok} right</span>`;setTimeout(()=>{if(R&&R.timed&&R.qs[R.i]===q)next()},ok?300:900);return}
   CUR={q:q.q,right:q.right,why:q.why,topic:q.tn||TOP[q.t]?.name||q.t,picked:k>=0?q.ch[k]:idk?"I don't know":k===-1?"(ran out of time)":(R.given||"(self-graded)"),ok};
   const w=$("why");w.innerHTML=`<b style="color:var(--${ok?"good":"bad"})">${ok?pick(["Correct.","Nailed it.","Clean.","That's the one."]):idk?"Good call not guessing. Here's the answer:":k===-1?"Time's up.":"Not quite."}</b> ${q.sa&&(q.sa.type!=="reveal"||idk)?`${q.sa.type==="mkt"?"True value":"Answer"}: <b>${esc(q.right)}</b>. `:""}${esc(q.why)}<div class="btns" style="margin-top:12px"><button class="go" id="next">${R.i+1<R.qs.length?"Next":"See results"} ↵</button><button class="go alt" id="deeper">Explain deeper</button></div>`;w.classList.add("show");
-  $("next").focus();
+  $("next").focus(R.walk?{preventScroll:true}:undefined);
 }
 function next(){if(!R)return;if(R.siege)return siegeNext();if(R.walk)return walkNext();if(R.i+1<R.qs.length){R.i++;show()}else finish()}
 const rankHTML=f=>{const k=f>=1?"S":f>=.9?"A":f>=.75?"B":f>=.5?"C":"D";return `<div class="rank r${k}">RANK ${k}</div>`};
