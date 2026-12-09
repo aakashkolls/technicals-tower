@@ -246,7 +246,7 @@ const MISS_IV=[2,5],SRS_IV=[1,2,4,7,15,30],MM_IV=[2,4,7,14,30];
 const mDue=m=>m.due||addD(m.at||today(),1);
 const missDue=m=>mDue(m)<=today();
 const byDue=(a,b)=>mDue(a)<mDue(b)?-1:mDue(a)>mDue(b)?1:0;
-function missCorrect(q){const td=today();S.misses=(S.misses||[]).filter(m=>{if(m.q!==q)return true;if(mDue(m)>td)return true;const n=(m.n||0)+1;if(n>=3){S.stats.locked=(S.stats.locked||0)+1;return false}m.n=n;m.due=addD(td,MISS_IV[n-1]);return true})}
+function missCorrect(q){const td=today();S.misses=(S.misses||[]).filter(m=>{if(m.q!==q)return true;if(mDue(m)>td)return true;const n=(m.n||0)+1;if(n>=3){S.stats.locked=(S.stats.locked||0)+1;return false}m.n=n;m.vi=(m.vi||0)+1;m.due=addD(td,MISS_IV[n-1]);return true})}
 function srsEnter(t){if(!TOP[t])return;S.srs=S.srs||{};if(!S.srs[t])S.srs[t]={b:0,due:addD(today(),1)}}
 function srsAnswer(t,ok){if(!TOP[t])return;S.srs=S.srs||{};const e=S.srs[t];if(!e){S.srs[t]={b:0,due:addD(today(),1)};return}
   if(!ok){e.b=0;e.due=addD(today(),1);return}
@@ -302,7 +302,9 @@ const lqQ=text=>{const o=LQ.get(text),x=mk([o.t,2,o.qq[0],o.qq[1],o.qq[2]]);x.sa
 const isLQ=m=>!QTEXT.has(m.q)&&LQ.has(m.q);
 const QMAP=new Map(Q.map(q=>[q[2],q]));
 function missPlayable(m){return(QMAP.has(m.q)&&(unlocked(m.t)||m.ls))||isLQ(m)||!!(m.x&&(m.x.sa||(m.x.ch||[]).length))}
-function missToQ(m){const q=QMAP.get(m.q);if(q)return mk(q);if(LQ.has(m.q))return lqQ(m.q);if(m.x&&(m.x.sa||(m.x.ch||[]).length))return{t:m.t,d:m.x.d||1,q:m.q,right:m.a,ch:shuffle(m.x.ch||[]),why:m.x.why,sa:m.x.sa,tn:m.x.tn};return null}
+// A due miss comes back in a reworded form when we have one (VARIANTS), cycling through them; m.vi counts repeats.
+function variantQ(m){const vs=VARIANTS[m.q];if(!vs||!vs.length)return null;const v=vs[(m.vi||0)%vs.length],o=QMAP.get(m.q);return{t:m.t,d:o?o[1]:1,q:v[0],right:v[1][0],ch:shuffle(v[1]),why:v[2],sa:v[3]||null,orig:m.q}}
+function missToQ(m){const q=QMAP.get(m.q);if(q)return variantQ(m)||mk(q);if(LQ.has(m.q))return lqQ(m.q);if(m.x&&(m.x.sa||(m.x.ch||[]).length))return{t:m.t,d:m.x.d||1,q:m.q,right:m.a,ch:shuffle(m.x.ch||[]),why:m.x.why,sa:m.x.sa,tn:m.x.tn};return null}
 function reviewSets(){const ms=S.misses||[],P=ms.filter(missPlayable);return{ready:P.filter(missDue),wait:P.filter(m=>!missDue(m)),all:ms}}
 function startReview(){if(!reviewSets().ready.length){toast("Nothing due yet. Misses come back on a spaced schedule.");return}start("review")}
 const dueCount=()=>reviewSets().ready.length+dueTopics().length;
@@ -560,8 +562,9 @@ function answer(k){
   $("life")?.remove();
   const ms=R.qt?Date.now()-R.qt:0;R.res.push(ok);S.stats.a++;ensureQuest();S.quest.a++;if(R.skill||R.mode==="lightning")R.times.push(ms);if(q.fact)trackFact(q.fact,ok,ms);if(R.mode==="mm:sharp"&&q.sid){const v=R.sk[q.sid]||(R.sk[q.sid]=[0,0]);v[1]++;if(ok)v[0]++}
   const cur=pts(q.t);let nv;
-  if(ok){R.ok++;R.combo++;R.best=Math.max(R.best,R.combo);S.stats.c++;S.quest.c=Math.max(S.quest.c||0,R.combo);const g=R.skill?(L?2:2+R.skill.level):(L?5:10*q.d)+(R.combo>=5?10:R.combo>=3?5:0);R.xp+=g;pop("+"+g);beep("ok");nv=Math.min(100,cur+(L?4:12+3*q.d));if(R.mode==="review")S.stats.rev=(S.stats.rev||0)+1;missCorrect(q.q)}
-  else{R.combo=0;if(idk){R.idk=(R.idk||0)+1;S.stats.idk=(S.stats.idk||0)+1}else beep("no");nv=Math.max(0,cur-(idk?5:L?3:8));if(!R.primer){S.misses=(S.misses||[]).filter(m=>m.q!==q.q);const mi={t:q.t,q:q.q,a:q.right,at:today(),n:0,due:addD(today(),1),src:R.mode==="lightning"?"Lightning":R.skill?"Math drill":R.mode==="quick"?"Daily desk":R.mode==="review"?"Review":R.boss?"Boss round":"Practice"};if(!QTEXT.has(q.q))mi.x={ch:q.ch||[],why:q.why||"",sa:q.sa||null,tn:q.tn||"",d:q.d||1};S.misses.push(mi);S.misses=S.misses.slice(-150)}}
+  if(ok){R.ok++;R.combo++;R.best=Math.max(R.best,R.combo);S.stats.c++;S.quest.c=Math.max(S.quest.c||0,R.combo);const g=R.skill?(L?2:2+R.skill.level):(L?5:10*q.d)+(R.combo>=5?10:R.combo>=3?5:0);R.xp+=g;pop("+"+g);beep("ok");nv=Math.min(100,cur+(L?4:12+3*q.d));if(R.mode==="review")S.stats.rev=(S.stats.rev||0)+1;missCorrect(q.orig||q.q)}
+  else{R.combo=0;if(idk){R.idk=(R.idk||0)+1;S.stats.idk=(S.stats.idk||0)+1}else beep("no");nv=Math.max(0,cur-(idk?5:L?3:8));if(!R.primer&&q.orig){const m0=(S.misses||[]).find(m=>m.q===q.orig);if(m0){m0.n=0;m0.vi=(m0.vi||0)+1;m0.due=addD(today(),1)}}
+  else if(!R.primer){S.misses=(S.misses||[]).filter(m=>m.q!==q.q);const mi={t:q.t,q:q.q,a:q.right,at:today(),n:0,due:addD(today(),1),src:R.mode==="lightning"?"Lightning":R.skill?"Math drill":R.mode==="quick"?"Daily desk":R.mode==="review"?"Review":R.boss?"Boss round":"Practice"};if(!QTEXT.has(q.q))mi.x={ch:q.ch||[],why:q.why||"",sa:q.sa||null,tn:q.tn||"",d:q.d||1};S.misses.push(mi);S.misses=S.misses.slice(-150)}}
   if(!R.primer)srsAnswer(q.t,ok);S.topics[q.t]=nv;R.delta[q.t]=(R.delta[q.t]||0)+(nv-cur);
   checkQuests();
   $("combo").textContent=R.combo>=2?`${R.combo}× combo`:"";
