@@ -357,14 +357,21 @@ function renderSiege(){const root=$("sgRoot");if(!root)return;const s=S.siege,ng
   root.innerHTML=`<div class="card sgc"><h2>&gt; SUPERDAY_RUN<i class="sgcur"></i></h2><p>Beat 5 interviewers: Analyst, Associate, VP, MD, Head of Desk. Right answers hurt them, wrong answers cost a life. You have 3 lives. Pick a perk between fights.</p><p class="note"><b>${s.coins}</b> coins · best ${s.best} of 5 · ${s.clears} cleared · ${ng} ghost${ng===1?"":"s"} waiting</p><button class="go" data-sg="start">Start a run</button></div>
   <div class="card sgc"><h2>&gt; TOWER_UPGRADES</h2><p class="note">Cosmetic only. See them on the Practice tab.</p><div class="sgshop">${COSM.map(([id,nm,cost])=>{const own=s.own.includes(id),on=s.eq.includes(id);return `<div class="sgitem"><b>${nm}</b>${own?`<button class="go sm ${on?"":"alt"}" data-sg="eq:${id}">${on?"On":"Off"}</button>`:`<button class="go sm" data-sg="buy:${id}" ${s.coins<cost?"disabled":""}>${cost} coins</button>`}</div>`}).join("")}</div></div>`}
 /* ---- Office walk: move through a floor's rooms, one topic per room ---- */
-const walkRows=id=>Q.filter(q=>q[0]===id&&taught(q[2]));
+// Practice uses bank questions, not the lesson-quiz copies, so it never repeats the lesson itself (unless a topic has too few others)
+const walkRows=id=>{const all=Q.filter(q=>q[0]===id&&taught(q[2])),own=all.filter(q=>!TAUGHT.has(q[2]));return own.length>=3?own:all};
+// Personal practice: topics you have learned, due and weakest first, up to 6 rooms
+function practiceFor(){const due=new Set(dueTopics());
+  return T.map(t=>t[0]).filter(id=>id!=="mm"&&id!=="fi_bps"&&topicOpen(id)&&unlocked(id)&&!needsPrimer(id)&&walkRows(id).length)
+    .sort((a,b)=>(due.has(b)-due.has(a))||pts(a)-pts(b)).slice(0,6)}
+function renderPfy(){const el=$("pfy");if(!el)return;const ids=practiceFor();
+  el.innerHTML=ids.length?`<h2>&gt; PRACTICE FOR YOU</h2><p class="note">Built from what you have learned, weakest first: ${ids.map(i=>esc(TOP[i].name)+" ("+Math.round(pts(i))+"%)").join(", ")}.</p><button class="go" id="pfystart">Start practice</button>`:`<h2>&gt; PRACTICE FOR YOU</h2><p class="note">Finish a lesson unit first. Practice builds itself from what you have learned.</p>`}
+function lessonPractice(){const ts=LS?.pt||[];LS=null;startWalk(ts,"Practice · lesson topics","mix")}
 const walkRooms=()=>inArea(sel).filter(id=>unlocked(id)&&walkRows(id).length);
-function startWalk(){
+function startWalk(rooms=walkRooms(),label="Office walk · "+sel,mode="walk"){
   ensureQuest();clearInterval(tick);migrate();
-  const rooms=walkRooms();
   if(!rooms.length){toast("No rooms open on this floor yet.");return}
-  R={mode:"walk",area:"Office walk · "+sel,qs:[],i:0,ok:0,combo:0,best:0,xp:0,qx:0,res:[],times:[],sk:{},delta:{},life:true,L0:lvl(S.xp||0),t0:Date.now(),walk:{rooms,r:0,tries:0,st:rooms.map(()=>0),seen:new Set()}};
-  last="walk";document.body.classList.add("playing","tt-run");$("wkscene")?.remove();scrollTo({top:0});walkPush();show();walkDraw(false)}
+  R={mode:"walk",area:label,qs:[],i:0,ok:0,combo:0,best:0,xp:0,qx:0,res:[],times:[],sk:{},delta:{},life:true,L0:lvl(S.xp||0),t0:Date.now(),walk:{rooms,r:0,tries:0,st:rooms.map(()=>0),seen:new Set()}};
+  last=mode;document.body.classList.add("playing","tt-run");$("wkscene")?.remove();scrollTo({top:0});walkPush();show();walkDraw(false)}
 function walkPush(){const g=R.walk,id=g.rooms[g.r],rows=walkRows(id);let c=rows.filter(q=>!g.seen.has(q[2]));if(!c.length)c=rows;const row=pick(c);g.seen.add(row[2]);R.qs.push(mk(row));R.i=R.qs.length-1}
 function walkHit(ok){const g=R.walk;g.tries++;if(ok)g.st[g.r]=1;else if(g.tries>=3)g.st[g.r]=2;$("pips").innerHTML=walkScene();walkDraw(false)}
 function walkNext(){const g=R.walk;if(g.moving)return;
@@ -493,6 +500,7 @@ function renderBadges(){
 }
 
 function renderPages(){
+  renderPfy();
   const L=lvl(S.xp||0),lo=need(L),hi=need(L+1);
   $("aLvl").textContent=`Lv ${L} · ${title(L)}`;$("aBar").style.width=Math.min(100,((S.xp-lo)/(hi-lo))*100)+"%";
   const rv=reviewSets();$("revCnt").hidden=!rv.ready.length;$("revCnt").textContent=rv.ready.length;
@@ -638,6 +646,7 @@ function buildRound(mode){
   return quick?shuffle(out):out;
 }
 function start(mode){
+  if(mode==="mix")return startWalk(practiceFor(),"Practice for you","mix");
   if(mode==="walk"||(mode==="floor"&&walkRooms().length))return startWalk();
   if(mode==="siege")return siegeStart();
   ensureQuest();clearInterval(tick);migrate();
@@ -817,7 +826,7 @@ document.addEventListener("click",e=>{
   }
   const id=e.target.closest("button")?.id;
   if(id==="play")start("floor");else if(id==="boss")start("boss");else if(id==="quick")start("quick");else if(id==="light")start("lightning");
-  else if(id==="life")lifeline();else if(id==="sgskip")siegeSkip();else if(id==="idk")answer(-2);else if(id==="next")next();else if(id==="again")start(last);else if(id==="home2"||id==="quit")home();
+  else if(id==="pfystart")start("mix");else if(id==="lpractice")lessonPractice();else if(id==="life")lifeline();else if(id==="sgskip")siegeSkip();else if(id==="idk")answer(-2);else if(id==="next")next();else if(id==="again")start(last);else if(id==="home2"||id==="quit")home();
   else if(id==="mute"){muted=!muted;try{localStorage.setItem("tt-mute",muted?"1":"0")}catch(e){}render()}else if(id==="theme"){dark=curTheme()!=="dark";try{localStorage.setItem("tt-theme",dark?"dark":"light")}catch(e){}document.documentElement.dataset.ttTheme=dark?"dark":"light";render()}
 });
 document.addEventListener("keydown",e=>{
@@ -908,6 +917,7 @@ function lfinish(){
     save();
   }
   confetti();beep("lvl");
+  LS.pt=unit.topics.filter(t=>walkRows(t).length);
   const nextU=LS.u+1<L.units.length?LS.u+1:null,Lv=lvl(S.xp||0),tnames=unit.topics.map(t=>TOP[t]?.name).filter(Boolean);
   $("pips").innerHTML="";
   $("qcard").innerHTML=`<div class="res"><div class="tp">${esc(L.name)} lesson · Unit ${LS.u+1} of ${L.units.length}</div><div class="big" style="font-size:clamp(32px,6vw,50px)">Unit mastered</div><p>${esc(unit.title)}${clean?" · no misses":""}</p>
@@ -916,7 +926,7 @@ function lfinish(){
   ${newBadge?`<div class="lvup">${esc(L.name)} lesson complete · badge: ${esc(newBadge)}</div>`:""}
   ${first&&tnames.length?`<p class="note">Unlocked in your tower rounds: ${esc(tnames.join(", "))}</p>`:""}
   ${tnames.length?`<p class="note"><b>These topics come back for review tomorrow</b> (${esc(tnames.join(", "))}). Seeing them again on a schedule is what makes them stick.</p>`:""}
-  <div class="btns" style="justify-content:center">${nextU!==null?`<button class="go" data-lesson="${LS.k}" data-unit="${nextU}">Next unit: ${esc(L.units[nextU].title)}</button>`:""}<button class="go alt" id="home2">Back to tower</button></div></div>`;
+  <div class="btns" style="justify-content:center">${nextU!==null?`<button class="go" data-lesson="${LS.k}" data-unit="${nextU}">Next unit: ${esc(L.units[nextU].title)}</button>`:""}${LS.pt.length?`<button class="go" id="lpractice">Practice this now</button>`:""}<button class="go alt" id="home2">Back to tower</button></div></div>`;
 }
 function primeGo(){if(!R)return;const q=R.qs[R.i];q.primed=true;S.learned=[...new Set([...(S.learned||[]),q.t])];srsEnter(q.t);show()}
 document.addEventListener("click",e=>{

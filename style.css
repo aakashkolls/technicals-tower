@@ -494,3 +494,5 @@ h1,h2,h3,.num,.tab,button.go{font-family:ui-monospace,SFMono-Regular,Menlo,Conso
 .wkme.walking .l1{animation:wkleg .3s linear infinite}.wkme.walking .l2{animation:wkleg .3s linear infinite reverse}.wkme.walking{animation:wkbob .3s ease-in-out infinite}
 @keyframes wkleg{0%,100%{transform:rotate(-25deg)}50%{transform:rotate(25deg)}}@keyframes wkbob{50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.wktrack{transition:none}.wkme.walking,.wkme.walking i,.k3 .pr{animation:none}}
+
+.pfy{max-width:760px;margin:0 0 18px;border:1px solid #17382a}.pfy h2{color:#f2b34a;font-size:16px;letter-spacing:.12em}.pfy .go{margin-top:6px}
