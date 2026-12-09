@@ -1,5 +1,5 @@
 {
-const AREAS=["Fixed Income","Macro & Fed","Markets & Trading","Valuation","Accounting","Story & Fit","Brain teasers","Mental math"];
+const AREAS=["Fixed Income","Macro & Fed","Markets & Trading","Valuation","Accounting","Brain teasers","Mental math"];
 const SEED={"Not started":0,"Weak":20,"Shaky":50,"Strong":85};
 // Topics and starting status from the Finance Technicals Dashboard (snapshot Dec 2)
 const T=[
@@ -19,11 +19,10 @@ const T=[
 ["a_tx","Accounting","Transactions & double entry","Not started"],["a_cfs","Accounting","Cash flow statement","Not started"],["a_sale","Accounting","Selling an asset","Not started"],["a_link","Accounting","How the statements link","Not started"],
 ["v_pe","Valuation","Trailing vs forward P/E","Strong"],["v_dcf","Valuation","Walk me through a DCF","Not started"],["v_wacc","Valuation","WACC","Not started"],["v_ev","Valuation","Enterprise value vs equity value","Not started"],
 ["mk_pair","Markets & Trading","Trade pitch / pair trade","Shaky"],["mk_week","Markets & Trading","Markets this week","Shaky"],["mk_gics","Markets & Trading","Sectors (11 GICS)","Not started"],
-["s_st","Story & Fit","Why S&T","Shaky"],
 ["mm","Mental math","×15 / ×25 tricks","Shaky"],
 ["b_rate","Brain teasers","Rate problems (machines)","Shaky"],["b_rope","Brain teasers","Burning ropes (45 min)","Shaky"],["b_hour","Brain teasers","Hourglasses (4 & 7 → 9)","Shaky"],
 ["b_coin","Brain teasers","Coins (30¢ / 35¢)","Weak"],["b_snail","Brain teasers","Snail in well","Weak"],["b_box","Brain teasers","Mislabeled boxes","Shaky"],
-["b_clock","Brain teasers","Clock hands overlap","Not started"],["b_misc","Brain teasers","Lily pad, jugs, clock angle","Strong"]];
+["b_clock","Brain teasers","Clock hands overlap","Not started"],["b_misc","Brain teasers","Lily pad, jugs, clock angle","Strong"],["b_egg","Brain teasers","Egg drops & binary search","Not started"],["b_horse","Brain teasers","Tournaments & racing","Not started"],["b_switch","Brain teasers","Switches, states & hidden info","Not started"],["b_dice","Brain teasers","Dice & coin EV games","Not started"],["b_weigh","Brain teasers","Weighing & balance scales","Not started"],["b_count","Brain teasers","Counting shortcuts","Not started"],["b_speed","Brain teasers","Speed, rate & work","Not started"],["b_logic","Brain teasers","Truth-tellers & deduction","Not started"]];
 const TOP=Object.fromEntries(T.map(t=>[t[0],{id:t[0],area:t[1],name:t[2],seed:SEED[t[3]]}]));
 // Topics taught by a lesson stay out of rounds until that lesson unit is done
 const LOCK={a_acc:"three",a_bs:"three",a_da:"three",a_tx:"three",a_cfs:"three",a_sale:"three",a_link:"three",a_is:"three",a_gm:"three",a_ebit:"three",a_wc:"three",a_3s:"three",v_dcf:"dcf",v_wacc:"dcf",v_ev:"dcf",fi_dur:"bonds",fi_lowc:"bonds",fi_long:"bonds",fi_dv01:"bonds",fi_cvx:"bonds"};
@@ -211,7 +210,14 @@ const allInArea=a=>T.filter(t=>t[1]===a).map(t=>t[0]);
 const tierOpenN=a=>Math.max(1,(S.tierOpen||{})[a]||1);
 const topicOpen=id=>{const o=TOP[id];return !o||o.tier<=tierOpenN(o.area)};
 const inArea=a=>{const n=tierOpenN(a);return T.filter(t=>t[1]===a&&t[4]<=n).map(t=>t[0])};
-const avg=a=>{const ids=inArea(a);return ids.reduce((s,i)=>s+pts(i),0)/(ids.length||1)};
+// Mental math skill score 0-100: 50% accuracy (best score), 25% speed (best average seconds), 25% medal.
+// Passing at the 8/10 pass mark lands around 50; a gold medal on every skill reaches 100.
+function mmSkillPts(s){const b=mmBest(s.id)||0,md=(S.mmMed||{})[s.id]||0;let acc,sp;
+  if(s.sprint){acc=Math.min(1,b/(s.pass*1.6));sp=md/3}
+  else{acc=Math.min(1,b/10);const t=(S.mmT||{})[s.id],[sv,gd]=MM_SEC[s.level]||[10,6];sp=t==null?0:t<=gd?1:t<=sv?.7:.4}
+  return 100*(.5*acc+.25*sp+.25*md/3)}
+const mmAreaPct=()=>{const ss=Object.values(MMS);return ss.reduce((t,s)=>t+mmSkillPts(s),0)/(ss.length||1)};
+const avg=a=>{if(a==="Mental math")return mmAreaPct();const ids=inArea(a);return ids.reduce((s,i)=>s+pts(i),0)/(ids.length||1)};
 const tiersOf=a=>[...new Set(T.filter(t=>t[1]===a).map(t=>t[4]))].sort((x,y)=>x-y);
 const tierAvg=(a,n)=>{const ids=T.filter(t=>t[1]===a&&t[4]===n).map(t=>t[0]);return ids.length?ids.reduce((s,i)=>s+pts(i),0)/ids.length:0};
 const tierName=(a,n)=>{const e=Object.entries(LESSONS).find(([k,L])=>L.area===a&&L.tier===n&&!LEGACY.has(k));return e?e[1].name:n===1?"Foundations":"Floor "+n};
@@ -256,6 +262,12 @@ function migrate(){let ch=false;
   S.misses.forEach(m=>{if(typeof m.n!=="number"){m.n=0;ch=true}if(!m.due){m.due=addD(m.at||today(),1);ch=true}});
   if(S.misses.length>150){S.misses=S.misses.slice(-150);ch=true}
   (S.learned||[]).forEach(t=>{if(TOP[t]&&!S.srs[t]){S.srs[t]={b:0,due:addD(today(),1)};ch=true}});
+  // Story & Fit was removed: drop its saved progress so it can't linger in totals or review
+  {const gone=t=>/^(s_|s2_)/.test(t),bad=m=>gone(m.t||"");
+   if(S.misses.some(bad)){S.misses=S.misses.filter(m=>!bad(m));ch=true}
+   [S.topics,S.srs].forEach(o=>o&&Object.keys(o).forEach(k=>{if(gone(k)){delete o[k];ch=true}}));
+   if(Array.isArray(S.learned)&&S.learned.some(gone)){S.learned=S.learned.filter(t=>!gone(t));ch=true}
+   [[S.lessons,"s2"],[S.tierOpen,"Story & Fit"],[S.bosses,"Story & Fit"]].forEach(([o,k])=>{if(o&&k in o){delete o[k];ch=true}})}
   Object.keys(S.mm||{}).forEach(id=>{if(MMS[id]&&!MMS[id].sprint&&mmPassed(id)&&!S.mmSrs[id]){S.mmSrs[id]={b:0,due:addD(today(),2)};ch=true}});
   return ch}
 
@@ -423,11 +435,11 @@ function renderPages(){
 }
 
 let skyOnce=false,skyArgs=[1,0];
-const TICK={"Fixed Income":"FI","Macro & Fed":"FED","Markets & Trading":"MKT","Valuation":"VAL","Accounting":"ACC","Story & Fit":"FIT","Brain teasers":"BRN","Mental math":"MTH"};
+const TICK={"Fixed Income":"FI","Macro & Fed":"FED","Markets & Trading":"MKT","Valuation":"VAL","Accounting":"ACC","Brain teasers":"BRN","Mental math":"MTH"};
 function skyline(L,frac,W,H){
   const narrow=W<560,G=H-(narrow?78:46),tw=narrow?Math.round(W*.22):Math.min(200,Math.round(W*.22)),tx=narrow?0:8,fh=Math.floor((G-74)/10),top=G-10*fh,an=!skyOnce;let r=11;const rnd=()=>(r=r*16807%2147483647)/2147483647;
   const pop=d=>an?` class="pop" style="animation-delay:${d}ms"`:"";
-  const rx0=tx+tw+(narrow?12:36),gap=narrow?4:10,rm=narrow?8:0,bw=Math.min(72,Math.floor((W-rm-rx0-gap*7)/8)),span=bw*8+gap*7,x0=W-rm-span;
+  const rx0=tx+tw+(narrow?12:36),gap=narrow?4:10,rm=narrow?8:0,NA=AREAS.length,bw=Math.min(72,Math.floor((W-rm-rx0-gap*(NA-1))/NA)),span=bw*NA+gap*(NA-1),x0=W-rm-span;
   let far="";for(let x=rx0-20;x<W;){const w=24+rnd()*36,h=G*.18+rnd()*G*.22;far+=`<rect x="${x.toFixed(1)}" y="${(G-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--far)"/>`;x+=w+3}
   const cols=bw>=50?3:2,ww=Math.floor((bw-8-(cols-1)*4)/cols);
   let city="";
@@ -469,7 +481,7 @@ function render(){
   const ids=inArea(sel),playable=ids.some(i=>unlocked(i)),bossOk=playable&&avg(sel)>=50,weak=ids.slice().sort((x,y)=>(unlocked(y)-unlocked(x))||(pts(x)-pts(y)));
   const lk=[...new Set(ids.filter(i=>!unlocked(i)).map(i=>LOCK[i]))],mastered=ids.filter(i=>stars(pts(i))===3).length;
   $("detail").innerHTML=`<div class="dhead"><h2>${esc(sel)}</h2><button class="x sm" id="closefloor" aria-label="Close floor">✕</button></div>
-  <p class="note" style="margin-top:-8px">${Math.round(avg(sel))}% mastery, ${mastered} of ${ids.length} topics mastered${S.bosses?.[sel]?" · boss beaten ★":""}</p>
+  <p class="note" style="margin-top:-8px">${Math.round(avg(sel))}% mastery, ${sel==="Mental math"?Object.keys(MMS).filter(mmPassed).length+" of "+Object.keys(MMS).length+" skills passed":mastered+" of "+ids.length+" topics mastered"}${S.bosses?.[sel]?" · boss beaten ★":""}</p>
   ${tierLadder(sel)}
   <div class="btns">${playable?`<button class="go" id="play">Play this floor</button>`:lk.map(k=>`<button class="go" data-lesson="${k}" data-unit="${Math.min(lessonDone(k),LESSONS[k].units.length-1)}">Start the ${esc(LESSONS[k].name)} lesson</button>`).join("")}<button class="go lime" id="boss" ${bossOk?"":"disabled"}>${bossOk?"Boss round":"Boss locked · "+Math.round(avg(sel))+"/50%"}</button></div>
   <p class="note">${bossOk?"Boss: 10 questions, 20 seconds each. Get 8 right for +300 XP.":"Boss unlocks at 50% floor mastery."}</p>
