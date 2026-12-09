@@ -447,8 +447,7 @@ function hereWhy(){if(revToday().length)return"a review round";if(dueTopics().le
 
 function upNext(){const it=[];
   const rm=revToday().length;
-  if(rm)it.push({tag:"Review",t:`${rm} review${rm>1?"s":""} due today`,s:"Recall them on schedule. That's what makes it stick.",b:`<button class="go sm" data-act="review">Review round</button>`});
-  else if(dueTopics().length)it.push({tag:"Daily desk",t:"Topics ready for a quick recall",s:"A short mixed round from what you have learned.",b:`<button class="go sm" data-act="desk">Daily desk</button>`});
+  if(!rm&&dueTopics().length)it.push({tag:"Daily desk",t:"Topics ready for a quick recall",s:"A short mixed round from what you have learned.",b:`<button class="go sm" data-act="desk">Daily desk</button>`});
   const lk=nextLesson();
   if(lk){const[k,L]=lk,d=lessonDone(k);it.push({tag:"Lesson",t:`${L.name} lesson, unit ${d+1} of ${L.units.length}`,s:L.units[d].title,b:`<button class="go sm" data-lesson="${k}" data-unit="${d}">${d?"Continue":"Start"}</button>`})}
   else it.push({tag:"Lessons",t:"Every open lesson finished",s:"Master more topics to open the next floor.",b:`<button class="go alt sm" data-go="lessons">Open lessons</button>`});
@@ -530,7 +529,7 @@ function renderPages(){
   const L=lvl(S.xp||0),lo=need(L),hi=need(L+1);
   $("aLvl").textContent=`Lv ${L} · ${title(L)}`;$("aBar").style.width=Math.min(100,((S.xp-lo)/(hi-lo))*100)+"%";
   const rv=reviewSets(),rt=revToday();$("revCnt").hidden=!rt.length;$("revCnt").textContent=rt.length;
-  {const dc=revToday().length;$("hDue").hidden=!dc;$("hDue").textContent=`${dc} review${dc===1?"":"s"} due today`;$("starthere").title="Runs "+hereWhy()}
+  {$("starthere").title="Runs "+hereWhy()}
   // home
   $("upnext").innerHTML=upNext().slice(0,2).map((x,i)=>`<li class="step"><span class="sn">${i+1}</span><div class="sx"><b>${esc(x.t)}</b><p>${esc(x.s)}</p></div>${x.b}</li>`).join("");
   {ensureQuest();const qd=QUESTS.filter(([k])=>S.quest.done.includes(k)).length;$("questSum").textContent=`${qd} of ${QUESTS.length} done, 40 XP each`}
