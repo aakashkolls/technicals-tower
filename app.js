@@ -216,8 +216,17 @@ const tiersOf=a=>[...new Set(T.filter(t=>t[1]===a).map(t=>t[4]))].sort((x,y)=>x-
 const tierAvg=(a,n)=>{const ids=T.filter(t=>t[1]===a&&t[4]===n).map(t=>t[0]);return ids.length?ids.reduce((s,i)=>s+pts(i),0)/ids.length:0};
 const tierName=(a,n)=>{const e=Object.entries(LESSONS).find(([k,L])=>L.area===a&&L.tier===n&&!LEGACY.has(k));return e?e[1].name:n===1?"Foundations":"Floor "+n};
 const lessonOpen=k=>{const L=LESSONS[k];return !L||!L.tier||L.tier<=tierOpenN(L.area)};
+// A tier opens the next one two ways: finish every lesson of the tier, or reach 75% average mastery.
+const tierLessons=(a,n)=>Object.entries(LESSONS).filter(([k,L])=>L.area===a&&L.tier===n);
+const tierLessonsDone=(a,n)=>{const ls=tierLessons(a,n);return ls.length>0&&ls.every(([k,L])=>lessonDone(k)>=L.units.length)};
+const tierCleared=(a,n)=>tierLessonsDone(a,n)||tierAvg(a,n)>=75;
+// Plain-English "what unlocks this tier" for tier n (n>=2): the lesson route and the mastery route, with progress.
+function unlockHow(a,n){const p=n-1,pn=tierName(a,p),pv=Math.round(tierAvg(a,p)),ls=tierLessons(a,p);
+  const lessonPart=ls.length?"finish the lesson"+(ls.length>1?"s ":" ")+ls.map(([k,L])=>`"${esc(L.name)}" (${Math.min(lessonDone(k),L.units.length)}/${L.units.length} units)`).join(", "):"";
+  const masteryPart=`reach 75% average on ${esc(pn)} (you're at ${pv}%)`;
+  return lessonPart?`To unlock: ${lessonPart}, or ${masteryPart}.`:`To unlock: ${masteryPart}.`}
 function checkTiers(loud){const opened=[];S.tierOpen=S.tierOpen&&typeof S.tierOpen==="object"?S.tierOpen:{};
-  AREAS.forEach(a=>{const ts=tiersOf(a);let cur=tierOpenN(a);while(ts.includes(cur+1)&&tierAvg(a,cur)>=75){cur++;S.tierOpen[a]=cur;opened.push([a,cur])}});
+  AREAS.forEach(a=>{const ts=tiersOf(a);let cur=tierOpenN(a);while(ts.includes(cur+1)&&tierCleared(a,cur)){cur++;S.tierOpen[a]=cur;opened.push([a,cur])}});
   opened.forEach(([a,n])=>{S.log=(S.log||[]).concat({at:today(),text:`New floor unlocked: ${a} · ${tierName(a,n)}`,xp:0}).slice(-60)});
   if(opened.length&&loud){confetti();beep("lvl");opened.forEach(([a,n],i)=>setTimeout(()=>toast(`New floor unlocked: ${a} · ${tierName(a,n)}`),i*2600))}
   return opened}
@@ -225,7 +234,7 @@ function tierLadder(a){const ts=tiersOf(a);if(ts.length<2)return"";const open=ti
   return `<div class="tladder" aria-label="Floors in ${esc(a)}">${ts.map(n=>{const isOpen=n<=open,pc=Math.round(tierAvg(a,n)),nm=tierName(a,n);
     const ls=Object.entries(LESSONS).filter(([k,L])=>L.area===a&&L.tier===n);
     const btns=isOpen?ls.map(([k,L])=>{const d=Math.min(lessonDone(k),L.units.length),all=d>=L.units.length;return`<button class="go alt sm" data-lesson="${k}" data-unit="${all?0:d}">${all?"Review":d?"Continue":"Start"} lesson: ${esc(L.name)}</button>`}).join(""):"";
-    return `<div class="trow${isOpen?"":" off"}"><div class="th"><b>Tier ${n} · ${esc(nm)}</b><span class="num">${pc}% <span class="note">of the 75% bar</span></span></div><div class="lbar"><i style="width:${Math.min(100,pc/75*100)}%"></i></div><span class="note">${isOpen?"Open":"Locked. Opens at 75% on "+esc(tierName(a,n-1))}</span>${btns}</div>`}).join("")}</div>`}
+    return `<div class="trow${isOpen?"":" off"}"><div class="th"><b>Tier ${n} · ${esc(nm)}</b><span class="num">${pc}% <span class="note">of the 75% bar</span></span></div><div class="lbar"><i style="width:${Math.min(100,pc/75*100)}%"></i></div><span class="note">${isOpen?"Open":unlockHow(a,n)}</span>${btns}</div>`}).join("")}</div>`}
 /* ---- spaced repetition: misses, topics, math skills ---- */
 const MISS_IV=[2,5],SRS_IV=[1,2,4,7,15,30],MM_IV=[2,4,7,14,30];
 const mDue=m=>m.due||addD(m.at||today(),1);
@@ -694,7 +703,7 @@ function renderLessons(){
   const card=(k,L)=>{const n=L.units.length;
     if(!lessonOpen(k)){const pa=L.tier-1,pv=Math.round(tierAvg(L.area,pa));
       return `<div class="lcard lock"><div class="lhead"><div><h3>${esc(L.name)}</h3><p class="note">${esc(L.blurb)}</p></div><div class="lpct num">${pv}%</div></div>
-      <div class="lbar"><i style="width:${Math.min(100,pv/75*100)}%"></i></div><span class="note">Opens at 75% average on ${esc(tierName(L.area,pa))}. You're at ${pv}%.</span>
+      <div class="lbar"><i style="width:${Math.min(100,pv/75*100)}%"></i></div><span class="note">${unlockHow(L.area,L.tier)}</span>
       <button class="go alt" disabled>Locked</button></div>`}
     const d=Math.min(lessonDone(k),n),all=d>=n;
     return `<div class="lcard"><div class="lhead"><div><h3>${esc(L.name)}</h3><p class="note">${esc(L.blurb)}</p></div><div class="lpct num">${Math.round(d/n*100)}%</div></div>
