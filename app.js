@@ -23,7 +23,7 @@ const T=[
 ["mm","Mental math","×15 / ×25 tricks","Shaky"],
 ["b_rate","Brain teasers","Rate problems (machines)","Shaky"],["b_rope","Brain teasers","Burning ropes (45 min)","Shaky"],["b_hour","Brain teasers","Hourglasses (4 & 7 → 9)","Shaky"],
 ["b_coin","Brain teasers","Coins (30¢ / 35¢)","Weak"],["b_snail","Brain teasers","Snail in well","Weak"],["b_box","Brain teasers","Mislabeled boxes","Shaky"],
-["b_clock","Brain teasers","Clock hands overlap","Not started"],["b_misc","Brain teasers","Lily pad, jugs, clock angle","Strong"]];
+["b_clock","Brain teasers","Clock hands overlap","Not started"],["b_misc","Brain teasers","Lily pad, jugs, clock angle","Strong"],["b_egg","Brain teasers","Egg drops & binary search","Not started"],["b_horse","Brain teasers","Tournaments & racing","Not started"],["b_switch","Brain teasers","Switches, states & hidden info","Not started"],["b_dice","Brain teasers","Dice & coin EV games","Not started"],["b_weigh","Brain teasers","Weighing & balance scales","Not started"],["b_count","Brain teasers","Counting shortcuts","Not started"],["b_speed","Brain teasers","Speed, rate & work","Not started"],["b_logic","Brain teasers","Truth-tellers & deduction","Not started"]];
 const TOP=Object.fromEntries(T.map(t=>[t[0],{id:t[0],area:t[1],name:t[2],seed:SEED[t[3]]}]));
 // Topics taught by a lesson stay out of rounds until that lesson unit is done
 const LOCK={a_acc:"three",a_bs:"three",a_da:"three",a_tx:"three",a_cfs:"three",a_sale:"three",a_link:"three",a_is:"three",a_gm:"three",a_ebit:"three",a_wc:"three",a_3s:"three",v_dcf:"dcf",v_wacc:"dcf",v_ev:"dcf",fi_dur:"bonds",fi_lowc:"bonds",fi_long:"bonds",fi_dv01:"bonds",fi_cvx:"bonds"};
