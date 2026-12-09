@@ -407,3 +407,7 @@ button.go.alt{background:transparent;color:var(--ink)}
 .tm.t1{background:var(--bad)}.tm.t2{background:var(--lit);opacity:.45}.tm.t3{background:var(--lit)}.tm.t4{background:var(--good)}
 .tm.t0{background:transparent;border:1px dashed var(--line)}
 .tlegend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}.tlegend span{display:inline-flex;align-items:center;gap:6px}.tlegend .tm{width:14px;height:14px;border-radius:4px}.tlegend b{color:var(--ink)}
+.tmc{max-width:680px;margin-bottom:16px}.tmc h3{margin:14px 0 10px}.tmo{font:inherit;text-align:left;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;cursor:pointer;min-height:44px}.tmo:hover{border-color:var(--lit)}
+.sgbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:6px}.sgh{flex:1 1 140px;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}.sgh i{display:block;height:100%;background:var(--bad);transition:width .3s}.sghp{font-size:13px}.sgl{color:var(--bad);letter-spacing:2px}
+.sgperks,.sgshop{display:grid;gap:10px}.sgitem{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tw-gold .roof{background:#c9a227;color:#2a2000}.tw-beacon .roof:after{background:#ff3df0;box-shadow:0 0 22px #ff3df0}.tw-trim .roof{border-top:4px solid #e0443e}.tw-glow .floor{box-shadow:0 0 14px rgba(255,214,102,.35)}.tw-heli .roof{outline:2px dashed rgba(255,255,255,.7);outline-offset:3px}

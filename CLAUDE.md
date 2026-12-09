@@ -5,7 +5,7 @@ Finance interview study game. Plain static page, no build step: open `index.html
 ## Files
 - `index.html` (~9 KB): markup only. Loads the files below in order.
 - `style.css` (~40 KB): all CSS.
-- `app.js` (~107 KB): all logic, wrapped in one `{ }` block: topics `T`/`TOP`, `LOCK`, mental math generators (`MM_LEVELS`, `GEN`), short answers `SA`, tiers (`checkTiers`, `tierLadder`), rendering, rounds, lessons UI, saving.
+- `app.js` (~107 KB): all logic, wrapped in one `{ }` block: topics `T`/`TOP`, `LOCK`, mental math generators (`MM_LEVELS`, `GEN`), short answers `SA`, tiers (`checkTiers`, `tierLadder`), Siege roguelite mode (`siege*` functions, `ENEMIES`, `PERKS`, `COSM`; rides the normal `answer()` engine via `R.siege`), rendering, rounds, lessons UI, saving.
 - `data/questions.js` (~116 KB): `Q` (question bank), `PRIMER` (topic primers), `TIERS_PRACTICE` (tier 2+ practice questions).
 - `data/lessons.js` (~320 KB): `LESSONS` (tier 1 lessons) and `TIERS_DATA` (tier 2+ topics and lesson units).
 

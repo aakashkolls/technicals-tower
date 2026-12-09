@@ -17,6 +17,7 @@
     <button class="tab" data-go="lessons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm2 14h13v2H6z"/></svg><span>Lessons</span></button>
     <button class="tab" data-go="math"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 4v2h5V7zm9-1v2h-2v2h2v2h2v-2h2V8h-2V6zM6 15v2h5v-2zm8.3-1.7-1.4 1.4 1.3 1.3-1.3 1.3 1.4 1.4 1.3-1.3 1.3 1.3 1.4-1.4-1.3-1.3 1.3-1.3-1.4-1.4-1.3 1.3z"/></svg><span>Math</span></button>
     <button class="tab" data-go="review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5H2l3.5-4L9 9H6.7A6 6 0 1 0 12 6zm-1 3h2v5l3.5 2-1 1.7L11 13z"/></svg><span>Review</span><b class="cnt" id="revCnt" hidden></b></button>
+    <button class="tab" data-go="siege"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg><span>Siege</span></button>
     <button class="tab" data-go="badges"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10l-2 7H9zM12 9a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm0 3 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg><span>Badges</span></button>
     <button class="tab" data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-9 10a9 9 0 0 1 18 0z"/></svg><span>Profile</span></button>
   </nav>
@@ -96,6 +97,13 @@
     <details class="sect"><summary><span class="st">Weakest topics</span><span class="note">Your 6 lowest-mastery topics</span></summary>
       <ul class="topics" id="weak"></ul><p class="note claude-only">In chat, say "re-quiz my misses" and Claude can drill these with you too.</p>
     </details>
+  </div></div>
+</section>
+
+<section class="page" data-page="siege" hidden>
+  <div class="hero band"><div class="wrap">
+    <div class="phead"><h1>Siege</h1><p class="sub">Survive a Superday. Roguelite runs, perks and ghosts of questions you missed.</p></div>
+    <div id="sgRoot"></div>
   </div></div>
 </section>
 
