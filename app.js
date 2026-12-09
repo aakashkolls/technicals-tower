@@ -587,7 +587,7 @@ function renderTopicMap(){
 let skyOnce=false,skyArgs=[1,0];
 const TICK={"Fixed Income":"FI","Macro & Fed":"FED","Sales & Trading":"S&T","Careers":"CAR","Wealth Management":"WM","Asset Management":"AM","Valuation":"VAL","Accounting":"ACC","Brain teasers":"BRN","Mental math":"MTH"};
 function skyline(L,frac,W,H){
-  const narrow=W<560,G=H-(narrow?78:46),tw=narrow?Math.round(W*.22):Math.min(200,Math.round(W*.22)),tx=narrow?0:8,fh=Math.floor((G-74)/10),top=G-10*fh,an=!skyOnce;let r=11;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+  const narrow=W<560,G=H-(narrow?78:46),tw=narrow?Math.round(W*.22):Math.min(200,Math.round(W*.22)),tx=narrow?0:8,fh=Math.max(12,Math.floor((G-74)/10)),top=G-10*fh,an=!skyOnce;let r=11;const rnd=()=>(r=r*16807%2147483647)/2147483647;
   const pop=d=>an?` class="pop" style="animation-delay:${d}ms"`:"";
   const rx0=tx+tw+(narrow?12:36),gap=narrow?4:10,rm=narrow?8:0,NA=AREAS.length,bw=Math.min(72,Math.floor((W-rm-rx0-gap*(NA-1))/NA)),span=bw*NA+gap*(NA-1),x0=W-rm-span;
   let far="";for(let x=rx0-20;x<W;){const w=24+rnd()*36,h=G*.18+rnd()*G*.22;far+=`<rect x="${x.toFixed(1)}" y="${(G-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--far)"/>`;x+=w+3}
