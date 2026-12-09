@@ -305,15 +305,20 @@ function siegeStart(){
   ensureQuest();clearInterval(tick);migrate();
   if(siegePool().length<15){toast("Learn a few more topics first, then come back.");return}
   S.siege.runs++;
-  R={mode:"siege",area:"Siege",qs:[],i:0,ok:0,combo:0,best:0,xp:0,qx:0,res:[],times:[],sk:{},delta:{},life:false,L0:lvl(S.xp||0),t0:Date.now(),
-    siege:{e:0,hp:ENEMIES[0][1],lives:3,skip:0,shield:false,dbl:"",coin:false,lc:0,kills:0,right:0,seen:new Set(),gq:siegeGhosts(2)}};
-  last="siege";document.body.classList.add("playing");scrollTo({top:0});siegePush();show()}
-function siegeBar(){const g=R.siege,[nm,mx]=ENEMIES[g.e];
-  return `<div class="sgbar"><b>${nm}</b> <span class="note">${g.e+1} of 5</span><div class="sgh"><i style="width:${Math.max(0,g.hp)/mx*100}%"></i></div><span class="sghp">${Math.max(0,g.hp)}/${mx} HP</span> <span class="sgl" aria-label="${g.lives} lives">${"♥".repeat(Math.max(0,g.lives))}${"♡".repeat(Math.max(0,3-g.lives))}</span>${g.skip?` <button class="life" id="sgskip">Skip ×${g.skip}</button>`:""}</div>`}
+  R={mode:"siege",area:"SIEGE",qs:[],i:0,ok:0,combo:0,best:0,xp:0,qx:0,res:[],times:[],sk:{},delta:{},life:false,L0:lvl(S.xp||0),t0:Date.now(),
+    siege:{e:0,hp:ENEMIES[0][1],hist:[ENEMIES[0][1]],pnl:0,lives:3,skip:0,shield:false,dbl:"",coin:false,lc:0,kills:0,right:0,seen:new Set(),gq:siegeGhosts(2)}};
+  last="siege";document.body.classList.add("playing","sg-run");siegeTape();scrollTo({top:0});siegePush();show()}
+const SGTK=["ANLST","ASSOC","VP","MD","HEAD"];
+function siegeTape(){const box=document.getElementById("sgtape")||(()=>{const d=document.createElement("div");d.id="sgtape";d.className="sgtape";document.querySelector("#quiz .wrap").prepend(d);return d})();
+  const one=SGTK.map(k=>{const v=(20+Math.random()*80).toFixed(2),u=Math.random()>.45;return `<span class="${u?"up":"dn"}">${k} ${v} ${u?"▲":"▼"}${(Math.random()*3).toFixed(1)}%</span>`}).join("");box.innerHTML=`<div>${one}${one}${one}</div>`}
+function siegeSpark(h,mx){const n=Math.max(h.length,2),pts=h.map((v,i)=>`${(i/(n-1))*100},${22-(Math.max(0,v)/mx)*20}`).join(" ");return `<svg class="sgsp" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function siegeBar(){const g=R.siege,[nm,mx]=ENEMIES[g.e],hp=Math.max(0,g.hp),ch=((hp-mx)/mx*100).toFixed(1);
+  return `<div class="sgbar"><div class="sgtk"><b>${SGTK[g.e]}.INT</b><span>${nm}</span></div><div class="sgpx" id="sgpx">${hp.toFixed(2)}</div><div class="sgchg">${hp<mx?"▼ "+ch+"%":"— 0.0%"}</div>${siegeSpark(g.hist,mx)}<div class="sgrow"><span class="sgl" aria-label="${g.lives} lives">LIVES ${"●".repeat(Math.max(0,g.lives))}${"○".repeat(Math.max(0,3-g.lives))}</span><span class="sgp">P&amp;L ${g.pnl?"+$"+g.pnl.toLocaleString("en-US"):"$0"}</span>${g.skip?`<button class="life" id="sgskip">SKIP ×${g.skip}</button>`:""}</div></div>`}
+function siegeFx(c){const q=$("quiz");q.classList.remove("sg-hit","sg-miss");void q.offsetWidth;q.classList.add(c)}
 function siegeHit(ok,ms,q){const g=R.siege,gh=S.siege.ghosts;
-  if(ok){let d=10+5*(q.d-1)+Math.min(10,2*R.combo)+(ms<8000?5:0);if(g.dbl&&TOP[q.t]?.area===g.dbl)d*=2;g.hp-=d;g.right++;g.lc=R.combo;pop("-"+d+" HP");
+  if(ok){let d=10+5*(q.d-1)+Math.min(10,2*R.combo)+(ms<8000?5:0);if(g.dbl&&TOP[q.t]?.area===g.dbl)d*=2;g.hp-=d;g.hist.push(g.hp);g.pnl+=d*100;g.right++;g.lc=R.combo;pop("-"+d+" HP");siegeFx("sg-hit");
     if(gh[q.q]&&++gh[q.q].n>=2)delete gh[q.q]}
-  else{g.lives--;if(g.shield){g.shield=false;R.combo=g.lc}else g.lc=0;gh[q.q]={t:q.t,n:0,r:S.siege.runs}}
+  else{siegeFx("sg-miss");g.lives--;if(g.shield){g.shield=false;R.combo=g.lc}else g.lc=0;gh[q.q]={t:q.t,n:0,r:S.siege.runs}}
   $("pips").innerHTML=siegeBar();$("combo").textContent=R.combo>=2?`${R.combo}× combo`:""}
 function siegeSkip(){const g=R?.siege;if(!g||R.locked||!g.skip)return;g.skip--;siegePush();show()}
 function siegeNext(){const g=R.siege;
@@ -324,7 +329,7 @@ function siegeNext(){const g=R.siege;
   const opts=shuffle(PERKS.filter(p=>!have(p[0]))).slice(0,3);
   R.locked=true;R.primer=true;clearInterval(tick);
   $("pips").innerHTML=siegeBar();
-  $("qcard").innerHTML=`<div class="res"><div class="tp">${ENEMIES[g.e][0]} beaten · +5 coins</div><h3>Pick a perk for the next fight</h3><div class="sgperks">${opts.map(p=>`<button class="tmo" data-perk="${p[0]}"><b>${p[1]}</b><br><span class="note">${p[0]==="dbl"?"Double damage on questions from "+siegeStrong()+".":p[2]}</span></button>`).join("")}</div></div>`}
+  $("qcard").innerHTML=`<div class="res"><div class="tp">${SGTK[g.e]}.INT CLOSED · +5 COINS</div><h3>ORDER TICKET: pick one perk</h3><div class="sgperks">${opts.map(p=>`<button class="tmo" data-perk="${p[0]}"><b>${p[1]}</b><br><span class="note">${p[0]==="dbl"?"Double damage on questions from "+siegeStrong()+".":p[2]}</span></button>`).join("")}</div></div>`}
 function siegeStrong(){const by={};siegePool().forEach(q=>{const a=TOP[q[0]]?.area;if(a){(by[a]=by[a]||new Set()).add(q[0])}});
   return Object.keys(by).sort((a,b)=>avgPts([...by[b]])-avgPts([...by[a]]))[0]||""}
 const avgPts=ids=>ids.reduce((s,i)=>s+pts(i),0)/(ids.length||1);
@@ -339,7 +344,7 @@ function siegeEnd(){const g=R.siege,clear=g.kills>=5,s=S.siege;
   S.log=(S.log||[]).concat({at:today(),text:`Siege: ${g.kills} of 5 beaten${clear?" (cleared)":""}`,xp:gain}).slice(-60);save();
   const ng=Object.keys(s.ghosts).length;
   $("pips").innerHTML="";$("combo").textContent="";
-  $("qcard").innerHTML=`<div class="res"><div class="tp">Siege</div><div class="big">${g.kills}/5</div><p><b>${clear?"Superday cleared. You got the offer.":g.kills?"You made it past "+ENEMIES[g.kills-1][0]+".":"Cut in the first round."}</b></p><p class="xpline"><b class="num">+${gain} XP</b> · <b class="num">+${coins} coins</b> (${s.coins} total)</p><p class="note">${ng?ng+" missed question"+(ng>1?"s":"")+" will haunt your next run. Answer each right twice to clear it.":"No ghosts. Clean run."}</p><div class="btns" style="justify-content:center"><button class="go" id="again">New run</button><button class="go alt" id="home2">Back to tower</button></div></div>`;
+  $("qcard").innerHTML=`<div class="res"><div class="tp">MARKET CLOSE</div><div class="big">${g.kills}/5</div><p class="sgpnl">P&amp;L ${g.pnl?"+$"+g.pnl.toLocaleString("en-US"):"$0"}</p><p><b>${clear?"Superday cleared. You got the offer.":g.kills?"You made it past "+ENEMIES[g.kills-1][0]+".":"Cut in the first round."}</b></p><p class="xpline"><b class="num">+${gain} XP</b> · <b class="num">+${coins} coins</b> (${s.coins} total)</p><p class="note">${ng?ng+" missed question"+(ng>1?"s":"")+" will haunt your next run. Answer each right twice to clear it.":"No ghosts. Clean run."}</p><div class="btns" style="justify-content:center"><button class="go" id="again">New run</button><button class="go alt" id="home2">Back to tower</button></div></div>`;
   R=null}
 function siegeUi(a){const s=S.siege;
   if(a==="start")return start("siege");
@@ -348,8 +353,8 @@ function siegeUi(a){const s=S.siege;
   else if(k==="eq"&&s.own.includes(id))s.eq=s.eq.includes(id)?s.eq.filter(x=>x!==id):[...s.eq,id];
   applyCosm();save();renderSiege()}
 function renderSiege(){const root=$("sgRoot");if(!root)return;const s=S.siege,ng=Object.keys(s.ghosts).length;
-  root.innerHTML=`<div class="card tmc"><h2>Superday run</h2><p>Beat 5 interviewers: Analyst, Associate, VP, MD, Head of Desk. Right answers hurt them, wrong answers cost a life. You have 3 lives. Pick a perk between fights.</p><p class="note"><b>${s.coins}</b> coins · best ${s.best} of 5 · ${s.clears} cleared · ${ng} ghost${ng===1?"":"s"} waiting</p><button class="go" data-sg="start">Start a run</button></div>
-  <div class="card tmc"><h2>Tower upgrades</h2><p class="note">Cosmetic only. See them on the Practice tab.</p><div class="sgshop">${COSM.map(([id,nm,cost])=>{const own=s.own.includes(id),on=s.eq.includes(id);return `<div class="sgitem"><b>${nm}</b>${own?`<button class="go sm ${on?"":"alt"}" data-sg="eq:${id}">${on?"On":"Off"}</button>`:`<button class="go sm" data-sg="buy:${id}" ${s.coins<cost?"disabled":""}>${cost} coins</button>`}</div>`}).join("")}</div></div>`}
+  root.innerHTML=`<div class="card sgc"><h2>&gt; SUPERDAY_RUN<i class="sgcur"></i></h2><p>Beat 5 interviewers: Analyst, Associate, VP, MD, Head of Desk. Right answers hurt them, wrong answers cost a life. You have 3 lives. Pick a perk between fights.</p><p class="note"><b>${s.coins}</b> coins · best ${s.best} of 5 · ${s.clears} cleared · ${ng} ghost${ng===1?"":"s"} waiting</p><button class="go" data-sg="start">Start a run</button></div>
+  <div class="card sgc"><h2>&gt; TOWER_UPGRADES</h2><p class="note">Cosmetic only. See them on the Practice tab.</p><div class="sgshop">${COSM.map(([id,nm,cost])=>{const own=s.own.includes(id),on=s.eq.includes(id);return `<div class="sgitem"><b>${nm}</b>${own?`<button class="go sm ${on?"":"alt"}" data-sg="eq:${id}">${on?"On":"Off"}</button>`:`<button class="go sm" data-sg="buy:${id}" ${s.coins<cost?"disabled":""}>${cost} coins</button>`}</div>`}).join("")}</div></div>`}
 /* ---- pages ---- */
 const PAGES=["home","tower","lessons","math","review","siege","badges","profile"];let page="home";
 function go(p,push){if(!PAGES.includes(p))p="home";page=p;
@@ -710,7 +715,7 @@ async function save(){
   if(!ref)return;
   try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){$("saveNote").textContent="Couldn't sync this round. It's kept on this device for now."}
 }
-function home(){clearInterval(tick);LS=null;const had=R&&R.res.length;document.body.classList.remove("playing");R=null;if(had)save();render()}
+function home(){clearInterval(tick);LS=null;const had=R&&R.res.length;document.body.classList.remove("playing","sg-run");R=null;if(had)save();render()}
 
 let CUR=null,SAMPLE=null,TUT=null;
 (async()=>{try{SAMPLE=window.claude?await window.claude.use("sample"):null}catch(e){SAMPLE=null}})();
