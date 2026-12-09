@@ -1,5 +1,5 @@
 {
-const AREAS=["Fixed Income","Macro & Fed","Markets & Trading","Valuation","Accounting","Story & Fit","Brain teasers","Mental math"];
+const AREAS=["Fixed Income","Macro & Fed","Markets & Trading","Valuation","Accounting","Brain teasers","Mental math"];
 const SEED={"Not started":0,"Weak":20,"Shaky":50,"Strong":85};
 // Topics and starting status from the Finance Technicals Dashboard (snapshot Dec 2)
 const T=[
@@ -19,7 +19,6 @@ const T=[
 ["a_tx","Accounting","Transactions & double entry","Not started"],["a_cfs","Accounting","Cash flow statement","Not started"],["a_sale","Accounting","Selling an asset","Not started"],["a_link","Accounting","How the statements link","Not started"],
 ["v_pe","Valuation","Trailing vs forward P/E","Strong"],["v_dcf","Valuation","Walk me through a DCF","Not started"],["v_wacc","Valuation","WACC","Not started"],["v_ev","Valuation","Enterprise value vs equity value","Not started"],
 ["mk_pair","Markets & Trading","Trade pitch / pair trade","Shaky"],["mk_week","Markets & Trading","Markets this week","Shaky"],["mk_gics","Markets & Trading","Sectors (11 GICS)","Not started"],
-["s_st","Story & Fit","Why S&T","Shaky"],
 ["mm","Mental math","×15 / ×25 tricks","Shaky"],
 ["b_rate","Brain teasers","Rate problems (machines)","Shaky"],["b_rope","Brain teasers","Burning ropes (45 min)","Shaky"],["b_hour","Brain teasers","Hourglasses (4 & 7 → 9)","Shaky"],
 ["b_coin","Brain teasers","Coins (30¢ / 35¢)","Weak"],["b_snail","Brain teasers","Snail in well","Weak"],["b_box","Brain teasers","Mislabeled boxes","Shaky"],
@@ -263,6 +262,12 @@ function migrate(){let ch=false;
   S.misses.forEach(m=>{if(typeof m.n!=="number"){m.n=0;ch=true}if(!m.due){m.due=addD(m.at||today(),1);ch=true}});
   if(S.misses.length>150){S.misses=S.misses.slice(-150);ch=true}
   (S.learned||[]).forEach(t=>{if(TOP[t]&&!S.srs[t]){S.srs[t]={b:0,due:addD(today(),1)};ch=true}});
+  // Story & Fit was removed: drop its saved progress so it can't linger in totals or review
+  {const gone=t=>/^(s_|s2_)/.test(t),bad=m=>gone(m.t||"");
+   if(S.misses.some(bad)){S.misses=S.misses.filter(m=>!bad(m));ch=true}
+   [S.topics,S.srs].forEach(o=>o&&Object.keys(o).forEach(k=>{if(gone(k)){delete o[k];ch=true}}));
+   if(Array.isArray(S.learned)&&S.learned.some(gone)){S.learned=S.learned.filter(t=>!gone(t));ch=true}
+   [[S.lessons,"s2"],[S.tierOpen,"Story & Fit"],[S.bosses,"Story & Fit"]].forEach(([o,k])=>{if(o&&k in o){delete o[k];ch=true}})}
   Object.keys(S.mm||{}).forEach(id=>{if(MMS[id]&&!MMS[id].sprint&&mmPassed(id)&&!S.mmSrs[id]){S.mmSrs[id]={b:0,due:addD(today(),2)};ch=true}});
   return ch}
 
@@ -430,11 +435,11 @@ function renderPages(){
 }
 
 let skyOnce=false,skyArgs=[1,0];
-const TICK={"Fixed Income":"FI","Macro & Fed":"FED","Markets & Trading":"MKT","Valuation":"VAL","Accounting":"ACC","Story & Fit":"FIT","Brain teasers":"BRN","Mental math":"MTH"};
+const TICK={"Fixed Income":"FI","Macro & Fed":"FED","Markets & Trading":"MKT","Valuation":"VAL","Accounting":"ACC","Brain teasers":"BRN","Mental math":"MTH"};
 function skyline(L,frac,W,H){
   const narrow=W<560,G=H-(narrow?78:46),tw=narrow?Math.round(W*.22):Math.min(200,Math.round(W*.22)),tx=narrow?0:8,fh=Math.floor((G-74)/10),top=G-10*fh,an=!skyOnce;let r=11;const rnd=()=>(r=r*16807%2147483647)/2147483647;
   const pop=d=>an?` class="pop" style="animation-delay:${d}ms"`:"";
-  const rx0=tx+tw+(narrow?12:36),gap=narrow?4:10,rm=narrow?8:0,bw=Math.min(72,Math.floor((W-rm-rx0-gap*7)/8)),span=bw*8+gap*7,x0=W-rm-span;
+  const rx0=tx+tw+(narrow?12:36),gap=narrow?4:10,rm=narrow?8:0,NA=AREAS.length,bw=Math.min(72,Math.floor((W-rm-rx0-gap*(NA-1))/NA)),span=bw*NA+gap*(NA-1),x0=W-rm-span;
   let far="";for(let x=rx0-20;x<W;){const w=24+rnd()*36,h=G*.18+rnd()*G*.22;far+=`<rect x="${x.toFixed(1)}" y="${(G-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--far)"/>`;x+=w+3}
   const cols=bw>=50?3:2,ww=Math.floor((bw-8-(cols-1)*4)/cols);
   let city="";
