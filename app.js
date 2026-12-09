@@ -211,7 +211,14 @@ const allInArea=a=>T.filter(t=>t[1]===a).map(t=>t[0]);
 const tierOpenN=a=>Math.max(1,(S.tierOpen||{})[a]||1);
 const topicOpen=id=>{const o=TOP[id];return !o||o.tier<=tierOpenN(o.area)};
 const inArea=a=>{const n=tierOpenN(a);return T.filter(t=>t[1]===a&&t[4]<=n).map(t=>t[0])};
-const avg=a=>{const ids=inArea(a);return ids.reduce((s,i)=>s+pts(i),0)/(ids.length||1)};
+// Mental math skill score 0-100: 50% accuracy (best score), 25% speed (best average seconds), 25% medal.
+// Passing at the 8/10 pass mark lands around 50; a gold medal on every skill reaches 100.
+function mmSkillPts(s){const b=mmBest(s.id)||0,md=(S.mmMed||{})[s.id]||0;let acc,sp;
+  if(s.sprint){acc=Math.min(1,b/(s.pass*1.6));sp=md/3}
+  else{acc=Math.min(1,b/10);const t=(S.mmT||{})[s.id],[sv,gd]=MM_SEC[s.level]||[10,6];sp=t==null?0:t<=gd?1:t<=sv?.7:.4}
+  return 100*(.5*acc+.25*sp+.25*md/3)}
+const mmAreaPct=()=>{const ss=Object.values(MMS);return ss.reduce((t,s)=>t+mmSkillPts(s),0)/(ss.length||1)};
+const avg=a=>{if(a==="Mental math")return mmAreaPct();const ids=inArea(a);return ids.reduce((s,i)=>s+pts(i),0)/(ids.length||1)};
 const tiersOf=a=>[...new Set(T.filter(t=>t[1]===a).map(t=>t[4]))].sort((x,y)=>x-y);
 const tierAvg=(a,n)=>{const ids=T.filter(t=>t[1]===a&&t[4]===n).map(t=>t[0]);return ids.length?ids.reduce((s,i)=>s+pts(i),0)/ids.length:0};
 const tierName=(a,n)=>{const e=Object.entries(LESSONS).find(([k,L])=>L.area===a&&L.tier===n&&!LEGACY.has(k));return e?e[1].name:n===1?"Foundations":"Floor "+n};
@@ -469,7 +476,7 @@ function render(){
   const ids=inArea(sel),playable=ids.some(i=>unlocked(i)),bossOk=playable&&avg(sel)>=50,weak=ids.slice().sort((x,y)=>(unlocked(y)-unlocked(x))||(pts(x)-pts(y)));
   const lk=[...new Set(ids.filter(i=>!unlocked(i)).map(i=>LOCK[i]))],mastered=ids.filter(i=>stars(pts(i))===3).length;
   $("detail").innerHTML=`<div class="dhead"><h2>${esc(sel)}</h2><button class="x sm" id="closefloor" aria-label="Close floor">✕</button></div>
-  <p class="note" style="margin-top:-8px">${Math.round(avg(sel))}% mastery, ${mastered} of ${ids.length} topics mastered${S.bosses?.[sel]?" · boss beaten ★":""}</p>
+  <p class="note" style="margin-top:-8px">${Math.round(avg(sel))}% mastery, ${sel==="Mental math"?Object.keys(MMS).filter(mmPassed).length+" of "+Object.keys(MMS).length+" skills passed":mastered+" of "+ids.length+" topics mastered"}${S.bosses?.[sel]?" · boss beaten ★":""}</p>
   ${tierLadder(sel)}
   <div class="btns">${playable?`<button class="go" id="play">Play this floor</button>`:lk.map(k=>`<button class="go" data-lesson="${k}" data-unit="${Math.min(lessonDone(k),LESSONS[k].units.length-1)}">Start the ${esc(LESSONS[k].name)} lesson</button>`).join("")}<button class="go lime" id="boss" ${bossOk?"":"disabled"}>${bossOk?"Boss round":"Boss locked · "+Math.round(avg(sel))+"/50%"}</button></div>
   <p class="note">${bossOk?"Boss: 10 questions, 20 seconds each. Get 8 right for +300 XP.":"Boss unlocks at 50% floor mastery."}</p>
