@@ -18,10 +18,9 @@
     <button class="tab" data-go="math"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 4v2h5V7zm9-1v2h-2v2h2v2h2v-2h2V8h-2V6zM6 15v2h5v-2zm8.3-1.7-1.4 1.4 1.3 1.3-1.3 1.3 1.4 1.4 1.3-1.3 1.3 1.3 1.4-1.4-1.3-1.3 1.3-1.3-1.4-1.4-1.3 1.3z"/></svg><span>Math</span></button>
     <button class="tab" data-go="review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5H2l3.5-4L9 9H6.7A6 6 0 1 0 12 6zm-1 3h2v5l3.5 2-1 1.7L11 13z"/></svg><span>Review</span><b class="cnt" id="revCnt" hidden></b></button>
     <button class="tab" data-go="siege"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg><span>Siege</span></button>
-    <button class="tab" data-go="badges"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10l-2 7H9zM12 9a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm0 3 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg><span>Badges</span></button>
     <button class="tab" data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-9 10a9 9 0 0 1 18 0z"/></svg><span>Profile</span></button>
   </nav>
-  <div class="chip"><div><b id="aLvl">Lv 1</b><div class="minibar"><i id="aBar"></i></div></div><button class="mute" id="theme" aria-pressed="false">Dark mode</button><button class="mute" id="mute" aria-pressed="true">Sound on</button></div>
+  <div class="chip"><div><b id="aLvl">Lv 1</b><div class="minibar"><i id="aBar"></i></div></div><button class="mute" id="mute" aria-pressed="true">Sound on</button></div>
 </div></header>
 
 <main id="pages">
@@ -44,7 +43,6 @@
         <div class="hcta"><button class="go lime" id="starthere" data-act="here">Start here</button><button class="go sun" id="quick">Daily desk</button><span class="hdue" id="hDue" hidden></span><span>8 questions from your weakest topics</span></div>
       </div>
     </div>
-    <div class="city" id="hSky" aria-label="Your tower and topic areas"></div>
   </div></div>
   <div class="band"><div class="wrap narrow">
     <div class="qhead"><h2 class="sec">&gt; TODAY'S MISSIONS</h2><span class="note" id="questSum"></span></div>
@@ -54,6 +52,7 @@
     <ol class="plan" id="upnext"></ol>
 
     <span id="lbest" hidden></span><div id="sky" hidden></div>
+    <div class="city small" id="hSky" aria-label="Your tower and topic areas"></div>
   </div></div>
 </section>
 
@@ -69,7 +68,7 @@
 
 <section class="page" data-page="lessons" hidden>
   <div class="band"><div class="wrap">
-    <div class="phead"><h1>Lessons</h1><p class="sub">Each unit teaches, then quizzes you. Finishing a unit unlocks its topics in Practice. Higher floors open at 75% average mastery on the floor below.</p></div>
+    <div class="phead"><h1>Lessons</h1><p class="sub">Each unit teaches, then quizzes you. Finishing a unit unlocks its topics in Practice. Finishing a tier's lessons opens the next tier.</p></div>
     <div id="lessons"></div>
   </div></div>
 </section>
@@ -108,24 +107,16 @@
   </div></div>
 </section>
 
-<section class="page" data-page="badges" hidden>
-  <div class="band"><div class="wrap">
-    <div class="phead"><h1>Badges</h1></div>
-    <div class="seg" id="bTabs" role="group" aria-label="Badge view"></div>
-    <div id="badgeList"></div>
-  </div></div>
-</section>
-
 <section class="page" data-page="profile" hidden>
   <div class="band"><div class="wrap">
     <div class="phead"><h1>Profile</h1><p class="sub" id="pSub"></p></div>
     <div class="grid2">
       <div><h2>Career tower</h2><div class="ctower" id="ladder"></div></div>
       <div><h2>Stats</h2><div class="pstats" id="pstats"></div>
-        <div class="nx" style="margin-top:20px"><b>Badges</b><span class="note" id="pBadges"></span><button class="go sm" data-go="badges">View badges</button></div>
         <p class="note" id="saveNote" style="margin-top:20px"></p><p class="note claude-only">Say "sync my game" in chat to push your mastery to the Finance Technicals Dashboard.</p></div>
     </div>
     <div class="tmapbox"><h2>Topic map</h2><p class="note" id="tmapSub"></p><div class="tmap" id="tmap" role="list" aria-label="Every topic, weakest first"></div><div class="tlegend" id="tlegend"></div></div>
+    <div class="badgebox"><h2>Badges</h2><p class="note" id="pBadges"></p><div class="seg" id="bTabs" role="group" aria-label="Badge view"></div><div id="badgeList"></div></div>
   </div></div>
 </section>
 </main>

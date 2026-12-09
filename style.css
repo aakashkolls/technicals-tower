@@ -4,7 +4,7 @@
    COLOUR cobalt sky #0f7a4d (night #05100c), white paper, window-light yellow #f2b34a only for earned things and the next action
    TYPE Schibsted Grotesk 800 for headings and numbers, 400-600 for text
    LAYOUT laptop: Home is text left, skyline right in one cobalt band; phone: title, skyline, action, then the lists */
-:root{color-scheme:light dark;
+:root{color-scheme:dark;
 --bg:light-dark(#f4f1e8,#060b0a);--ink:light-dark(#13261c,#cfe9dc);--mute:light-dark(#4f6b5c,#7fa392);
 --band:light-dark(#0f2a1f,#05100c);--band2:light-dark(#0b2018,#040c09);--far:light-dark(#1d4a36,#0d2a1f);--on:#d8f0e3;--lit:#f2b34a;
 --lime:#3ddc97;--lime-ink:#04160d;--card:light-dark(#ebe7da,#0b1612);--line:light-dark(#d4cfbd,#17382a);
@@ -563,3 +563,7 @@ h1,h2,h3,.num,.tab,button.go{font-family:ui-monospace,SFMono-Regular,Menlo,Conso
 
 .wkscene{position:sticky;top:0;z-index:5}@media(max-width:560px){.wkscene{height:150px}}
 .tt-run #quiz{overflow:visible}
+
+:root[data-theme=light],:root[data-tt-theme=light]{color-scheme:dark!important}
+.badgebox{margin-top:32px}.city.small{height:170px;margin-top:28px}.mmore{list-style:none;padding:12px 0}
+.fgrp{font-size:11px;letter-spacing:.14em;color:#f2b34a;margin:14px 0 6px;font-family:ui-monospace,Menlo,monospace}.floor.sub{margin-left:18px;width:calc(100% - 18px)}.lmorebox{margin:6px 0 12px}

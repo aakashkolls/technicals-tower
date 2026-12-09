@@ -272,7 +272,7 @@ const Q=[
 ["m_def",1,"The government runs bigger deficits. To fund them it must:",["Sell more Treasuries","Sell fewer Treasuries","Cut the fed funds rate","Buy back all its debt"],"Deficits are funded with Treasuries."],
 ["m_def",2,"More Treasury supply with the same demand pushes yields:",["Up","Down","Nowhere","To zero"],"More supply, lower prices, higher yields."],
 ["m_def",2,"Bigger deficits mostly push up which yields?",["Long-maturity yields","Overnight rates","Only corporate yields","None"],"Especially long maturities."],
-// How Finance Works (area): how banks, IB, S&T, asset managers, hedge funds, PE and wealth fit together
+// Careers (area): how banks, IB, S&T, asset managers, hedge funds, PE and wealth fit together
 ["hw_bank",1,"A bank pays depositors 2% and charges borrowers 6%. Its spread on that money is:",["4%","8%","2%","6%"],"6% − 2% = 4%.",{"type":"num","ans":[4],"ph":"Percent"}],
 ["hw_bank",1,"Net interest margin is:",["Interest earned on loans minus interest paid on deposits","Fees minus salaries","Profit divided by assets","The fed funds rate"],"The gap between what a bank earns and pays on money."],
 ["hw_bank",1,"Which of these is a main way banks make money?",["Lending at a higher rate than they pay on deposits","Taking a cut of customers' paychecks","Collecting rent from depositors","Selling their own stock every day"],"Lending spread, fees and trading."],

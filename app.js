@@ -1,5 +1,5 @@
 {
-const AREAS=["How Finance Works","Fixed Income","Macro & Fed","Sales & Trading","Asset Management","Wealth Management","Valuation","Accounting","Brain teasers","Mental math"];
+const AREAS=["Careers","Fixed Income","Macro & Fed","Sales & Trading","Asset Management","Wealth Management","Valuation","Accounting","Brain teasers","Mental math"];
 // On the public website (github.io) every player starts from zero; in claude.ai the seeds are the owner's starting levels
 const PUBLIC=/\.github\.io$/.test(location.hostname);if(PUBLIC)document.documentElement.classList.add("public");
 const SEED=PUBLIC?{"Not started":0,"Weak":0,"Shaky":0,"Strong":0}:{"Not started":0,"Weak":20,"Shaky":50,"Strong":85};
@@ -24,7 +24,7 @@ const T=[
 ["mm","Mental math","×15 / ×25 tricks","Shaky"],
 ["b_rate","Brain teasers","Rate problems (machines)","Shaky"],["b_rope","Brain teasers","Burning ropes (45 min)","Shaky"],["b_hour","Brain teasers","Hourglasses (4 & 7 → 9)","Shaky"],
 ["b_coin","Brain teasers","Coins (30¢ / 35¢)","Weak"],["b_snail","Brain teasers","Snail in well","Weak"],["b_box","Brain teasers","Mislabeled boxes","Shaky"],
-["b_clock","Brain teasers","Clock hands overlap","Not started"],["b_misc","Brain teasers","Lily pad, jugs, clock angle","Strong"],["b_egg","Brain teasers","Egg drops & binary search","Not started"],["b_horse","Brain teasers","Tournaments & racing","Not started"],["b_switch","Brain teasers","Switches, states & hidden info","Not started"],["b_dice","Brain teasers","Dice & coin EV games","Not started"],["b_weigh","Brain teasers","Weighing & balance scales","Not started"],["b_count","Brain teasers","Counting shortcuts","Not started"],["b_speed","Brain teasers","Speed, rate & work","Not started"],["b_logic","Brain teasers","Truth-tellers & deduction","Not started"],["hw_bank","How Finance Works","How banks make money","Not started"],["hw_ib","How Finance Works","Investment banking","Not started"],["hw_st","How Finance Works","Sales & trading","Not started"],["hw_am","How Finance Works","Asset managers","Not started"],["hw_hf","How Finance Works","Hedge funds","Not started"],["hw_pe","How Finance Works","Private equity","Not started"],["hw_wm","How Finance Works","Wealth management","Not started"],["hw_fit","How Finance Works","How it all connects","Not started"],["am_return","Asset Management","Return & risk","Not started"],["am_div","Asset Management","Diversification","Not started"],["am_alloc","Asset Management","Asset allocation","Not started"],["am_active","Asset Management","Active vs passive & benchmarks","Not started"],["am_fees","Asset Management","Fees & compounding","Not started"],["am_funds","Asset Management","Fund types","Not started"],["am_rebal","Asset Management","Rebalancing & the manager's day","Not started"],["wm_goals","Wealth Management","Goals, horizon & risk tolerance","Not started"],["wm_acct","Wealth Management","401(k) & IRA accounts","Not started"],["wm_tax","Wealth Management","Taxes on investing","Not started"],["wm_comp","Wealth Management","Compounding & saving early","Not started"],["wm_budget","Wealth Management","Emergency fund & debt first","Not started"],["wm_retire","Wealth Management","Retirement planning & the 4% rule","Not started"],["wm_infl","Wealth Management","Inflation & real returns","Not started"],["mk_day","Sales & Trading","A day on the desk","Not started"],["mk_desk","Sales & Trading","Desks by product","Not started"],["mk_lingo","Sales & Trading","Desk lingo","Not started"],["mk_pnl","Sales & Trading","P&L and positions","Not started"],["mk_risk","Sales & Trading","Risk limits & hedging","Not started"],["mk_rev","Sales & Trading","How a desk makes money","Not started"]];
+["b_clock","Brain teasers","Clock hands overlap","Not started"],["b_misc","Brain teasers","Lily pad, jugs, clock angle","Strong"],["b_egg","Brain teasers","Egg drops & binary search","Not started"],["b_horse","Brain teasers","Tournaments & racing","Not started"],["b_switch","Brain teasers","Switches, states & hidden info","Not started"],["b_dice","Brain teasers","Dice & coin EV games","Not started"],["b_weigh","Brain teasers","Weighing & balance scales","Not started"],["b_count","Brain teasers","Counting shortcuts","Not started"],["b_speed","Brain teasers","Speed, rate & work","Not started"],["b_logic","Brain teasers","Truth-tellers & deduction","Not started"],["hw_bank","Careers","How banks make money","Not started"],["hw_ib","Careers","Investment banking","Not started"],["hw_st","Careers","Sales & trading","Not started"],["hw_am","Careers","Asset managers","Not started"],["hw_hf","Careers","Hedge funds","Not started"],["hw_pe","Careers","Private equity","Not started"],["hw_wm","Careers","Wealth management","Not started"],["hw_fit","Careers","How it all connects","Not started"],["am_return","Asset Management","Return & risk","Not started"],["am_div","Asset Management","Diversification","Not started"],["am_alloc","Asset Management","Asset allocation","Not started"],["am_active","Asset Management","Active vs passive & benchmarks","Not started"],["am_fees","Asset Management","Fees & compounding","Not started"],["am_funds","Asset Management","Fund types","Not started"],["am_rebal","Asset Management","Rebalancing & the manager's day","Not started"],["wm_goals","Wealth Management","Goals, horizon & risk tolerance","Not started"],["wm_acct","Wealth Management","401(k) & IRA accounts","Not started"],["wm_tax","Wealth Management","Taxes on investing","Not started"],["wm_comp","Wealth Management","Compounding & saving early","Not started"],["wm_budget","Wealth Management","Emergency fund & debt first","Not started"],["wm_retire","Wealth Management","Retirement planning & the 4% rule","Not started"],["wm_infl","Wealth Management","Inflation & real returns","Not started"],["mk_day","Sales & Trading","A day on the desk","Not started"],["mk_desk","Sales & Trading","Desks by product","Not started"],["mk_lingo","Sales & Trading","Desk lingo","Not started"],["mk_pnl","Sales & Trading","P&L and positions","Not started"],["mk_risk","Sales & Trading","Risk limits & hedging","Not started"],["mk_rev","Sales & Trading","How a desk makes money","Not started"]];
 const TOP=Object.fromEntries(T.map(t=>[t[0],{id:t[0],area:t[1],name:t[2],seed:SEED[t[3]]}]));
 // Topics taught by a lesson stay out of rounds until that lesson unit is done
 const LOCK={a_acc:"three",a_bs:"three",a_da:"three",a_tx:"three",a_cfs:"three",a_sale:"three",a_link:"three",a_is:"three",a_gm:"three",a_ebit:"three",a_wc:"three",a_3s:"three",v_dcf:"dcf",v_wacc:"dcf",v_ev:"dcf",fi_dur:"bonds",fi_lowc:"bonds",fi_long:"bonds",fi_dv01:"bonds",fi_cvx:"bonds"};
@@ -194,7 +194,7 @@ function mmQ(s){const g=s.gen();return{t:"mm",sid:s.id,fact:g.fact||null,tn:s.na
 function mmHTML(){
   const cur=MM_LEVELS.find(L=>mmOpen(L.n)&&!L.skills.every(s=>mmPassed(s.id)))?.n;
   return `<div class="mmlad">
-  ${MM_LEVELS.map(L=>{const open=mmOpen(L.n),done=L.skills.every(s=>mmPassed(s.id)),np=L.skills.filter(s=>mmPassed(s.id)).length;return`<details class="mmlvl${open?"":" off"}"${L.n===cur?" open":""}><summary class="mmh"><b>Level ${L.n} · ${esc(L.name)}</b><span class="note">${done?"✓ Cleared":open?`${np} of ${L.skills.length} passed`:"Clear Level "+(L.n-1)+" first"}</span></summary>
+  ${MM_LEVELS.map(L=>{const open=true,done=L.skills.every(s=>mmPassed(s.id)),np=L.skills.filter(s=>mmPassed(s.id)).length;return`<details class="mmlvl${open?"":" off"}"${L.n===cur?" open":""}><summary class="mmh"><b>Level ${L.n} · ${esc(L.name)}</b><span class="note">${done?"✓ Cleared":open?`${np} of ${L.skills.length} passed`:"Clear Level "+(L.n-1)+" first"}</span></summary>
   <ul class="topics">${L.skills.map(s=>{const b=mmBest(s.id),p=mmPassed(s.id),md=(S.mmMed||{})[s.id]||0,tt=(S.mmT||{})[s.id],hs=(S.mmHist||{})[s.id];return`<li><div>${esc(s.name)}${md?`<span class="med m${md}" title="${MEDN[md]} medal">${MEDN[md]}</span>`:""}<div class="note">${s.sprint?`${s.sprint/60}-min sprint · pass ${s.pass}+`:"10 typed · pass 8/10"}${b!=null?` · best ${b}${s.sprint?"":"/10"}`:""}${tt!=null&&!s.sprint?` · best avg ${(+tt).toFixed(1)}s`:""} ${s.sprint&&hs?spark(hs,s.pass):""}</div></div>${open?`<button class="go ${p?"alt ":""}sm" data-mm="${s.id}">${p?"✓ Again":b!=null?"Retry":"Learn & drill"}</button>`:`<span class="lock">Locked</span>`}</li>`}).join("")}</ul></details>`}).join("")}</div>`}
 const TITLES=["Intern","Summer Analyst","Analyst I","Analyst II","Analyst III","Associate","Senior Associate","Vice President","Director","Managing Director"];
 const lvl=x=>Math.floor(Math.sqrt(x/50))+1, need=l=>50*(l-1)**2;
@@ -273,6 +273,9 @@ function migrate(){let ch=false;
   (S.learned||[]).forEach(t=>{if(TOP[t]&&!S.srs[t]){S.srs[t]={b:0,due:addD(today(),1)};ch=true}});
   // Markets & Trading was renamed Sales & Trading: carry the saved floor and boss over
   [S.tierOpen,S.bosses].forEach(o=>{if(o&&"Markets & Trading" in o){if(!(("Sales & Trading") in o))o["Sales & Trading"]=o["Markets & Trading"];delete o["Markets & Trading"];ch=true}});
+  // How Finance Works was renamed Careers: carry the saved floor, boss and lesson progress over
+  [S.tierOpen,S.bosses].forEach(o=>{if(o&&"How Finance Works" in o){if(!("Careers" in o))o["Careers"]=o["How Finance Works"];delete o["How Finance Works"];ch=true}});
+  if(S.lessons&&"t1_howfinanceworks" in S.lessons){if(!("t1_careers" in S.lessons))S.lessons.t1_careers=S.lessons.t1_howfinanceworks;delete S.lessons.t1_howfinanceworks;ch=true}
   // Story & Fit was removed: drop its saved progress so it can't linger in totals or review
   {const gone=t=>/^(s_|s2_)/.test(t),bad=m=>gone(m.t||"");
    if(S.misses.some(bad)){S.misses=S.misses.filter(m=>!bad(m));ch=true}
@@ -282,7 +285,7 @@ function migrate(){let ch=false;
   Object.keys(S.mm||{}).forEach(id=>{if(MMS[id]&&!MMS[id].sprint&&mmPassed(id)&&!S.mmSrs[id]){S.mmSrs[id]={b:0,due:addD(today(),2)};ch=true}});
   return ch}
 
-let last="floor",AC=null,muted=false,dark=false;try{muted=localStorage.getItem("tt-mute")==="1"}catch(e){};const curTheme=()=>{const r=document.documentElement;return r.dataset.ttTheme||r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")};try{const t=localStorage.getItem("tt-theme");if(t==="dark"||t==="light")document.documentElement.dataset.ttTheme=t}catch(e){}dark=curTheme()==="dark";
+let last="floor",AC=null,muted=false,dark=false;try{muted=localStorage.getItem("tt-mute")==="1"}catch(e){};
 const QUESTS=[["a","Answer 10 questions",10],["c","Hit a 5× combo",5],["l","Score 10+ in Lightning",10]];
 const ME=`<svg class="me" viewBox="0 0 22 30" aria-label="You are here"><circle cx="11" cy="7" r="5" fill="#ffd9b8"/><path d="M6 6a5 5 0 0 1 10 0" fill="none" stroke="#12131a" stroke-width="2"/><rect x="4" y="5" width="2.5" height="4" rx="1" fill="#17a673"/><path d="M4 30v-9a7 7 0 0 1 14 0v9z" fill="#12131a"/><path d="M11 14l-1.5 2 1.5 8 1.5-8z" fill="#17a673"/></svg>`;
 const mk=q=>({t:q[0],d:q[1],q:q[2],right:q[3][0],ch:shuffle(q[3]),why:q[4],sa:q[5]||SA[q[2]]||null});
@@ -388,7 +391,7 @@ function walkNext(){const g=R.walk;if(g.moving)return;
   setTimeout(()=>{if(R&&R.walk===g){g.moving=false;R.primer=false;walkPush();show()}},900)}
 // One world per floor. Same walk engine, different place, words and movement.
 const WK_TH={
- "How Finance Works":{c:"office",n:"ROOM",ask:"Answer right to open the door.",bad:"Wrong. Try another one in this room.",ok:"Door open. Press next to walk on.",wave:"The receptionist waves you through. Review this room later.",mv:"Walking to the next room…"},
+ "Careers":{c:"office",n:"ROOM",ask:"Answer right to open the door.",bad:"Wrong. Try another one in this room.",ok:"Door open. Press next to walk on.",wave:"The receptionist waves you through. Review this room later.",mv:"Walking to the next room…"},
  "Sales & Trading":{c:"floor",n:"DESK",ask:"Call it right to fill the order.",bad:"Missed. Another order from this desk.",ok:"Order filled. Press next for the next desk.",wave:"The desk head covers you. Review this desk later.",mv:"Heading to the next desk…"},
  "Fixed Income":{c:"curve",n:"POINT",rise:14,ask:"Answer right to climb the curve.",bad:"Slipped. Another one at this point.",ok:"Higher yield. Press next to climb.",wave:"You slid up anyway. Review this point later.",mv:"Climbing the yield curve…"},
  "Macro & Fed":{c:"fed",n:"HALL",ask:"Answer right to pass the checkpoint.",bad:"Not quite. The chair asks again.",ok:"Cleared. Press next to enter the next hall.",wave:"The chair moves on. Review this one later.",mv:"Crossing the marble hall…"},
@@ -398,7 +401,7 @@ const WK_TH={
  "Wealth Management":{c:"lounge",n:"SUITE",ask:"Answer right to win the client over.",bad:"The client frowns. Try another one.",ok:"Client impressed. Press next for the next suite.",wave:"The partner steps in. Review this suite later.",mv:"Crossing the manor…"},
  "Brain teasers":{c:"dungeon",n:"CELL",ask:"Solve it to unlock the door.",bad:"The lock holds. Try another riddle.",ok:"Unlocked. Press next to go deeper.",wave:"The guard lets you pass. Review this cell later.",mv:"Deeper into the dungeon…"}
 };
-const wkTheme=a=>WK_TH[a]||WK_TH["How Finance Works"];
+const wkTheme=a=>WK_TH[a]||WK_TH["Careers"];
 const WKC=190,wkShort=s=>s.length>22?s.slice(0,21)+"…":s;
 function walkDraw(walking){const g=R.walk,th=wkTheme(g.area);let el=$("wkscene");
   if(!el){el=document.createElement("div");el.id="wkscene";el.className="wkscene th-"+th.c;$("qcard").before(el);
@@ -410,8 +413,8 @@ function walkScene(){const g=R.walk,n=g.rooms.length,th=wkTheme(g.area);
   return `<div class="wk"><div class="wkt">${th.n} ${g.r+1} OF ${n} · ${esc(TOP[g.rooms[g.r]].name)}</div><div class="wkh">${g.moving?th.mv:g.tries&&!g.st[g.r]?th.bad:g.st[g.r]===1?th.ok:g.st[g.r]===2?th.wave:th.ask}</div></div>`}
 addEventListener("resize",()=>{if(R?.walk&&$("wkscene"))walkDraw(false)});
 /* ---- pages ---- */
-const PAGES=["home","tower","lessons","math","review","siege","badges","profile"];let page="home";
-function go(p,push){if(!PAGES.includes(p))p="home";page=p;
+const PAGES=["home","tower","lessons","math","review","siege","profile"];let page="home";
+function go(p,push){if(p==="badges")p="profile";if(!PAGES.includes(p))p="home";page=p;
   document.querySelectorAll(".page").forEach(s=>s.hidden=s.dataset.page!==p);
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.go===p?"page":"false"));
   if(push&&location.hash!=="#"+p){try{history.pushState(null,"","#"+p)}catch(e){}}
@@ -432,17 +435,20 @@ function missPlayable(m){return(QMAP.has(m.q)&&(unlocked(m.t)||m.ls))||isLQ(m)||
 function variantQ(m){const vs=VARIANTS[m.q];if(!vs||!vs.length)return null;const v=vs[(m.vi||0)%vs.length],o=QMAP.get(m.q);return{t:m.t,d:o?o[1]:1,q:v[0],right:v[1][0],ch:shuffle(v[1]),why:v[2],sa:v[3]||null,orig:m.q}}
 function missToQ(m){const q=QMAP.get(m.q);if(q)return variantQ(m)||mk(q);if(LQ.has(m.q))return lqQ(m.q);if(m.x&&(m.x.sa||(m.x.ch||[]).length))return{t:m.t,d:m.x.d||1,q:m.q,right:m.a,ch:shuffle(m.x.ch||[]),why:m.x.why,sa:m.x.sa,tn:m.x.tn};return null}
 function reviewSets(){const ms=S.misses||[],P=ms.filter(missPlayable);return{ready:P.filter(missDue),wait:P.filter(m=>!missDue(m)),all:ms}}
-function startReview(){if(!reviewSets().ready.length){toast("Nothing due yet. Misses come back on a spaced schedule.");return}start("review")}
-const dueCount=()=>reviewSets().ready.length+dueTopics().length;
+function startReview(){if(!revToday().length){toast("Nothing due yet. Misses come back on a spaced schedule.");return}start("review")}
+const REV_CAP=15;
+// One review number everywhere: most overdue first, capped so the pile never looks huge
+const revToday=()=>reviewSets().ready.slice().sort(byDue).slice(0,REV_CAP);
 // Suggest lessons in the order that matches the recruiting priorities: S&T areas first, then the rest.
-const LESSON_PRIORITY=["Fixed Income","Macro & Fed","Sales & Trading","Brain teasers","How Finance Works","Asset Management","Wealth Management","Valuation","Accounting"];
+const LESSON_PRIORITY=["Fixed Income","Macro & Fed","Sales & Trading","Brain teasers","Careers","Asset Management","Wealth Management","Valuation","Accounting"];
 function nextLesson(area){const pr=a=>{const i=LESSON_PRIORITY.indexOf(a);return i<0?99:i};const ls=Object.entries(LESSONS).filter(([k,L])=>lessonOpen(k)&&(!area||L.area===area)).sort((x,y)=>pr(x[1].area)-pr(y[1].area)||x[1].tier-y[1].tier);return ls.find(([k,L])=>{const d=lessonDone(k);return d>0&&d<L.units.length})||ls.find(([k,L])=>lessonDone(k)<L.units.length)}
-function startHere(){if(reviewSets().ready.length){start("review");return}if(dueTopics().length){start("quick");return}const lk=nextLesson();if(lk){startLesson(lk[0],lessonDone(lk[0]));return}start("quick")}
-function hereWhy(){if(reviewSets().ready.length)return"a review round";if(dueTopics().length)return"your Daily desk (topics are due)";const lk=nextLesson();return lk?`the ${LESSONS[lk[0]].name} lesson`:"your Daily desk"}
+function startHere(){if(revToday().length){start("review");return}if(dueTopics().length){start("quick");return}const lk=nextLesson();if(lk){startLesson(lk[0],lessonDone(lk[0]));return}start("quick")}
+function hereWhy(){if(revToday().length)return"a review round";if(dueTopics().length)return"your Daily desk (topics are due)";const lk=nextLesson();return lk?`the ${LESSONS[lk[0]].name} lesson`:"your Daily desk"}
 
 function upNext(){const it=[];
-  const dc=dueCount(),rm=reviewSets().ready.length;
-  if(dc)it.push({tag:"Review",t:`${dc} review${dc>1?"s":""} due today`,s:rm?"Recall them on schedule. That's what makes it stick.":"Topics you learned are ready to be recalled.",b:rm?`<button class="go sm" data-act="review">Review round</button>`:`<button class="go sm" data-act="desk">Daily desk</button>`});
+  const rm=revToday().length;
+  if(rm)it.push({tag:"Review",t:`${rm} review${rm>1?"s":""} due today`,s:"Recall them on schedule. That's what makes it stick.",b:`<button class="go sm" data-act="review">Review round</button>`});
+  else if(dueTopics().length)it.push({tag:"Daily desk",t:"Topics ready for a quick recall",s:"A short mixed round from what you have learned.",b:`<button class="go sm" data-act="desk">Daily desk</button>`});
   const lk=nextLesson();
   if(lk){const[k,L]=lk,d=lessonDone(k);it.push({tag:"Lesson",t:`${L.name} lesson, unit ${d+1} of ${L.units.length}`,s:L.units[d].title,b:`<button class="go sm" data-lesson="${k}" data-unit="${d}">${d?"Continue":"Start"}</button>`})}
   else it.push({tag:"Lessons",t:"Every open lesson finished",s:"Master more topics to open the next floor.",b:`<button class="go alt sm" data-go="lessons">Open lessons</button>`});
@@ -509,7 +515,7 @@ const BADGES=BADGE_DEFS.map(b=>[b.id,b.n,b.d]);
 function awardBadges(loud){const have=new Set(S.badges||[]),got=[];BADGE_DEFS.forEach(b=>{if(b.p&&!have.has(b.id)){const[c,g]=b.p();if(c>=g){have.add(b.id);got.push(b.id)}}});
   if(got.length){S.badges=[...have];if(loud)got.forEach((id,i)=>setTimeout(()=>toast("Badge unlocked: "+BADGES.find(x=>x[0]===id)[1]),i*2600))}return got}
 const MEDAL=on=>`<svg class="medal" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 1h10l-2 8H10z" fill="currentColor" opacity=".5"/><circle cx="13" cy="16" r="8" fill="${on?"#1a2200":"none"}" stroke="currentColor" stroke-width="2"/><path d="M13 12l1.3 2.6 2.7.4-2 1.9.5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-1.9 2.7-.4z" fill="${on?"#17a673":"currentColor"}"/></svg>`;
-let badgeTab=null;
+let badgeTab=null,missAll=false;
 function renderBadges(){
   const have=new Set(S.badges||[]),earned=BADGE_DEFS.filter(b=>have.has(b.id)),left=BADGE_DEFS.filter(b=>!have.has(b.id));
   if(!badgeTab)badgeTab=earned.length?"earned":"locked";
@@ -523,10 +529,10 @@ function renderBadges(){
 function renderPages(){
   const L=lvl(S.xp||0),lo=need(L),hi=need(L+1);
   $("aLvl").textContent=`Lv ${L} · ${title(L)}`;$("aBar").style.width=Math.min(100,((S.xp-lo)/(hi-lo))*100)+"%";
-  const rv=reviewSets();$("revCnt").hidden=!rv.ready.length;$("revCnt").textContent=rv.ready.length;
-  {const dc=dueCount();$("hDue").hidden=!dc;$("hDue").textContent=`${dc} review${dc===1?"":"s"} due today`;$("starthere").title="Runs "+hereWhy()}
+  const rv=reviewSets(),rt=revToday();$("revCnt").hidden=!rt.length;$("revCnt").textContent=rt.length;
+  {const dc=revToday().length;$("hDue").hidden=!dc;$("hDue").textContent=`${dc} review${dc===1?"":"s"} due today`;$("starthere").title="Runs "+hereWhy()}
   // home
-  $("upnext").innerHTML=upNext().map((x,i)=>`<li class="step"><span class="sn">${i+1}</span><div class="sx"><b>${esc(x.t)}</b><p>${esc(x.s)}</p></div>${x.b}</li>`).join("");
+  $("upnext").innerHTML=upNext().slice(0,2).map((x,i)=>`<li class="step"><span class="sn">${i+1}</span><div class="sx"><b>${esc(x.t)}</b><p>${esc(x.s)}</p></div>${x.b}</li>`).join("");
   {ensureQuest();const qd=QUESTS.filter(([k])=>S.quest.done.includes(k)).length;$("questSum").textContent=`${qd} of ${QUESTS.length} done, 40 XP each`}
   // math
   const passed=Object.keys(MMS).filter(mmPassed).length,tot=Object.keys(MMS).length,openN=MM_LEVELS.filter(x=>mmOpen(x.n)).length;
@@ -534,8 +540,8 @@ function renderPages(){
   $("lbest2").textContent=S.best?.light?`60 seconds. Best: ${S.best.light}`:"60 seconds, as many as you can";
   $("mathLad").innerHTML=mmHTML();$("mathExtra").innerHTML=mmExtra();$("lspark").innerHTML=spark((S.mmHist||{}).light,10);
   // review
-  $("revSum").innerHTML=`<div class="rstat"><b>${rv.ready.length}</b><span>ready to review</span></div><div class="rstat"><b>${rv.wait.length}</b><span>coming back later</span></div><div class="rstat"><b>${(S.misses||[]).length}</b><span>on your miss list</span></div><div class="rstat"><b>${S.stats?.a?Math.round(100*S.stats.c/S.stats.a)+"%":"—"}</b><span>overall accuracy</span></div>`;
-  $("revGo").disabled=!rv.ready.length;$("revGo").textContent=rv.ready.length?`Review ${Math.min(8,rv.ready.length)} question${Math.min(8,rv.ready.length)>1?"s":""}`:"Nothing ready to review yet";
+  $("revSum").innerHTML=`<div class="rstat"><b>${rt.length}</b><span>due today</span></div><div class="rstat"><b>${rv.all.length-rt.length}</b><span>coming back later</span></div><div class="rstat"><b>${(S.misses||[]).length}</b><span>on your miss list</span></div><div class="rstat"><b>${S.stats?.a?Math.round(100*S.stats.c/S.stats.a)+"%":"—"}</b><span>overall accuracy</span></div>`;
+  $("revGo").disabled=!rt.length;$("revGo").textContent=rt.length?`Review ${Math.min(8,rt.length)} question${Math.min(8,rt.length)>1?"s":""}`:"Nothing ready to review yet";
   const td=today(),mAll=S.misses||[];
   const catOf=m=>!QTEXT.has(m.q)&&!LQ.has(m.q)&&(m.t==="mm"||m.t==="fi_bps")?"Mental math":TOP[m.t]?.area||"Other";
   const cats=AREAS.map(a=>[a,mAll.filter(m=>catOf(m)===a).length]).filter(x=>x[1]);if(revCat!=="All"&&!cats.some(c=>c[0]===revCat))revCat="All";
@@ -549,7 +555,8 @@ function renderPages(){
   const ord=(a,b)=>stOf(a)[2]-stOf(b)[2]||mAll.indexOf(b)-mAll.indexOf(a);
   const groups=[...AREAS,"Other"].map(a=>[a,mAll.filter(m=>catOf(m)===a&&(revCat==="All"||revCat===a)).sort(ord)]).filter(g=>g[1].length);
   const heads=revCat==="All"&&groups.length>1;
-  $("misses").innerHTML=groups.length?groups.map(([a,ms])=>(heads?`<li class="mgrp"><b>${esc(a)}</b><span>${ms.filter(m=>stOf(m)[2]===0).length} ready of ${ms.length}</span></li>`:"")+ms.map(row).join("")).join(""):`<li class="note">Nothing missed yet.</li>`;
+  const flat=groups.flatMap(g=>g[1]).sort((a,b)=>stOf(a)[2]-stOf(b)[2]||(mDue(a)<mDue(b)?-1:mDue(a)>mDue(b)?1:0));
+  $("misses").innerHTML=!groups.length?`<li class="note">Nothing missed yet.</li>`:!missAll?flat.slice(0,5).map(row).join("")+(flat.length>5?`<li class="mmore"><button class="go alt sm" data-missall="1">Show all ${flat.length}</button></li>`:""):groups.map(([a,ms])=>(heads?`<li class="mgrp"><b>${esc(a)}</b><span>${ms.filter(m=>stOf(m)[2]===0).length} ready of ${ms.length}</span></li>`:"")+ms.map(row).join("")).join("")+`<li class="mmore"><button class="go alt sm" data-missall="1">Show top 5</button></li>`;
   const wk=T.map(t=>t[0]).filter(i=>unlocked(i)&&topicOpen(i)).sort((a,b)=>pts(a)-pts(b)).slice(0,6);
   $("weak").innerHTML=wk.map(i=>`<li><div>${esc(TOP[i].name)}<small>${esc(TOP[i].area)} · ${Math.round(pts(i))}%</small></div><span class="btns" style="gap:8px;align-items:center"><span class="stars">${starStr(pts(i))}</span><button class="go alt sm" data-floor="${esc(TOP[i].area)}">Play</button></span></li>`).join("");
   // badges
@@ -578,7 +585,7 @@ function renderTopicMap(){
   $("tlegend").innerHTML=TMAP_LV.map(([c,l])=>`<span><i class="tm ${c}"></i>${l} <b>${cnt[c]||0}</b></span>`).join("");
 }
 let skyOnce=false,skyArgs=[1,0];
-const TICK={"Fixed Income":"FI","Macro & Fed":"FED","Sales & Trading":"S&T","How Finance Works":"HOW","Wealth Management":"WM","Asset Management":"AM","Valuation":"VAL","Accounting":"ACC","Brain teasers":"BRN","Mental math":"MTH"};
+const TICK={"Fixed Income":"FI","Macro & Fed":"FED","Sales & Trading":"S&T","Careers":"CAR","Wealth Management":"WM","Asset Management":"AM","Valuation":"VAL","Accounting":"ACC","Brain teasers":"BRN","Mental math":"MTH"};
 function skyline(L,frac,W,H){
   const narrow=W<560,G=H-(narrow?78:46),tw=narrow?Math.round(W*.22):Math.min(200,Math.round(W*.22)),tx=narrow?0:8,fh=Math.floor((G-74)/10),top=G-10*fh,an=!skyOnce;let r=11;const rnd=()=>(r=r*16807%2147483647)/2147483647;
   const pop=d=>an?` class="pop" style="animation-delay:${d}ms"`:"";
@@ -616,12 +623,12 @@ function render(){
   $("hAcc").textContent=S.stats?.a?Math.round(100*S.stats.c/S.stats.a)+"%":"—";
   {const ot=T.filter(t=>topicOpen(t[0]));$("hLit").textContent=ot.filter(t=>stars(pts(t[0]))===3).length+"/"+ot.length}
   
-  $("mute").textContent=muted?"Sound off":"Sound on";$("mute").setAttribute("aria-pressed",String(!muted));dark=curTheme()==="dark";$("theme").textContent=dark?"Light mode":"Dark mode";$("theme").setAttribute("aria-pressed",String(dark));
+  $("mute").textContent=muted?"Sound off":"Sound on";$("mute").setAttribute("aria-pressed",String(!muted));
   $("quests").innerHTML=QUESTS.map(([k,label,goal])=>{const v=Math.min(goal,S.quest[k]||0),done=S.quest.done.includes(k);return`<div class="qt${done?" done":""}"><span class="qck">${done?"✓":""}</span><b>${label}</b><span class="num">${v}/${goal}</span><div class="qbar"><i style="width:${v/goal*100}%"></i></div></div>`}).join("");
   $("lbest").textContent=S.best?.light?`Lightning best: ${S.best.light} right in 60s`:"Lightning: as many mental math and bps questions as you can in 60 seconds.";
   document.querySelector(".tgrid").append($("detail"));
   $("floors").innerHTML=AREAS.map(a=>{const ids=inArea(a);const done=ids.filter(i=>stars(pts(i))===3).length;
-    return `<button class="floor${a===sel?" sel":""}" data-a="${esc(a)}"><div><span class="nm">${a===sel?ME:""}${esc(a)}</span><span class="meta">${done}/${ids.length} mastered${S.bosses?.[a]?" · boss beaten ★":""}</span><div class="wins">${ids.map(i=>`<span class="win${stars(pts(i))===3?" lit":""}${fading(i)?" fading":""}" title="${esc(TOP[i].name)}: ${Math.round(pts(i))}%${fading(i)?" · Fading: review due":""}"><i style="height:${Math.round(pts(i))}%"></i></span>`).join("")}</div></div><div class="lvl">${Math.round(avg(a))}%<small>mastery</small></div></button>`}).join("");
+    return (a==="Sales & Trading"?`<div class="fgrp">CAREER TRACKS</div>`:"")+`<button class="floor${a===sel?" sel":""}${a==="Asset Management"||a==="Wealth Management"?" sub":""}" data-a="${esc(a)}"><div><span class="nm">${a===sel?ME:""}${esc(a)}</span><span class="meta">${done}/${ids.length} mastered${S.bosses?.[a]?" · boss beaten ★":""}</span><div class="wins">${ids.map(i=>`<span class="win${stars(pts(i))===3?" lit":""}${fading(i)?" fading":""}" title="${esc(TOP[i].name)}: ${Math.round(pts(i))}%${fading(i)?" · Fading: review due":""}"><i style="height:${Math.round(pts(i))}%"></i></span>`).join("")}</div></div><div class="lvl">${Math.round(avg(a))}%<small>mastery</small></div></button>`}).join("");
   renderLessons();
   $("detail").hidden=!sel;if(sel)document.querySelector(".floor.sel").after($("detail"));
   if(sel){
@@ -640,7 +647,7 @@ function render(){
 }
 
 function buildRound(mode){
-  if(mode==="review")return shuffle(reviewSets().ready.slice().sort(byDue).slice(0,8).map(missToQ).filter(Boolean));
+  if(mode==="review")return shuffle(revToday().slice(0,8).map(missToQ).filter(Boolean));
   if(mode==="mm:sharp"){const ds=shuffle(dueSkills()),out=[];if(!ds.length)return out;for(let i=0;i<10;i++)out.push(mmQ(MMS[ds[i%ds.length]]));return out}
   if(mode==="mm:facts")return factQs();
   if(mode.startsWith("mm:")){const s=MMS[mode.slice(3)],out=[];for(let i=0;i<(s.sprint?200:10);i++)out.push(mmQ(s));if(mmBest(s.id)==null)out[0].card=true;return out}
@@ -836,10 +843,12 @@ document.addEventListener("click",e=>{
     const g=e.target.closest("[data-go]");if(g){go(g.dataset.go,true);return}
     const tw=e.target.closest("[data-tower]");if(tw){sel=tw.dataset.tower;render();go("tower",true);return}
     const sgb=e.target.closest("[data-sg]");if(sgb){siegeUi(sgb.dataset.sg);return}
+    const lm=e.target.closest("[data-lmore]");if(lm){lessonMore=!lessonMore;renderLessons();return}
     const la=e.target.closest("[data-larea]");if(la){lessonArea=la.dataset.larea;renderLessons();return}
     const fl=e.target.closest("[data-floor]");if(fl){sel=fl.dataset.floor;start("floor");return}
     const ac=e.target.closest("[data-act]");if(ac){const a=ac.dataset.act;if(a==="review")startReview();else if(a==="light")start("lightning");else if(a==="here")startHere();else if(a==="desk")start("quick");else if(a==="sharp"){if(dueSkills().length)start("mm:sharp");else toast("No skills due yet.")}else if(a==="facts")start("mm:facts");return}
     const ob=e.target.closest("[data-open]");if(ob){sel=ob.dataset.open;go("tower");render();setTimeout(()=>document.querySelector(".floor.sel")?.scrollIntoView({block:"start"}),60);return}
+    const ma=e.target.closest("[data-missall]");if(ma){missAll=!missAll;renderPages();return}
     const bt=e.target.closest("[data-bt]");if(bt){badgeTab=bt.dataset.bt;renderBadges();return}
     const ct=e.target.closest("[data-cat]");if(ct){revCat=ct.dataset.cat;renderPages();return}
     const sh=e.target.closest("[data-show]");if(sh){const a=sh.closest("li").querySelector(".mans");a.hidden=!a.hidden;sh.textContent=a.hidden?"Show answer":"Hide answer";return}
@@ -847,7 +856,7 @@ document.addEventListener("click",e=>{
   const id=e.target.closest("button")?.id;
   if(id==="play")start("floor");else if(id==="boss")start("boss");else if(id==="quick")start("quick");else if(id==="light")start("lightning");
   else if(id==="lpractice")lessonPractice();else if(id==="life")lifeline();else if(id==="sgskip")siegeSkip();else if(id==="idk")answer(-2);else if(id==="next")next();else if(id==="again")start(last);else if(id==="home2"||id==="quit")home();
-  else if(id==="mute"){muted=!muted;try{localStorage.setItem("tt-mute",muted?"1":"0")}catch(e){}render()}else if(id==="theme"){dark=curTheme()!=="dark";try{localStorage.setItem("tt-theme",dark?"dark":"light")}catch(e){}document.documentElement.dataset.ttTheme=dark?"dark":"light";render()}
+  else if(id==="mute"){muted=!muted;try{localStorage.setItem("tt-mute",muted?"1":"0")}catch(e){}render()}
 });
 document.addEventListener("keydown",e=>{
   if(!$("tutor").hidden){if(e.key==="Escape")closeTutor();return}
@@ -866,7 +875,7 @@ function creditLessons(){let ch=false;(S.misses||[]).forEach(m=>{if(QREN[m.q]){m
 let LS=null;
 const NEED={"Most bonds trade:":5,"Who brings a new bond issue to market?":2,"A preliminary prospectus is nicknamed a:":2,"After a bond is sold, who pays the coupons and keeps the records for the issuer?":2,"The firm that risks its own capital holding bonds in inventory is a:":5,"Buying a bond online, the dealer markup is usually:":5,"At any maturity, Treasuries yield less than corporates mainly because they are:":6,"A 5¼% coupon bond pays how many dollars of interest a year?":4,"A 7% coupon bond pays semiannually. How many dollars per payment?":4,"A bond is quoted at 97. What does one bond cost, in dollars?":7,"You buy a 6% bond exactly 3 months after its last coupon. How much accrued interest do you pay the seller, in dollars?":7,"You paid $1,080 for a bond that gets called at par. Principal lost per bond, in dollars?":8,"Yields move from 6.00% to 6.12%. How many basis points is that?":9};
 const taught=q=>{const n=NEED[q];if(n&&lessonDone("bonds")<n)return false;const t=TAUGHT.get(q);return !t||lessonDone(t.k)>t.u};
-let lessonArea=null;
+let lessonArea=null,lessonMore=false;
 function renderLessons(){
   const ent=Object.entries(LESSONS),areas=AREAS.filter(a=>ent.some(([k,L])=>L.area===a));
   if(!lessonArea||!areas.includes(lessonArea)){const g=nextLesson();lessonArea=g?g[1].area:areas[0]}
@@ -880,8 +889,10 @@ function renderLessons(){
       <button class="go${all?" alt":""}" data-lesson="${k}" data-unit="${all?0:d}">${all?"Review":d?"Continue":"Start"}</button></div>`};
   const nu=nl?Math.min(lessonDone(nl[0]),nl[1].units.length-1):0;
   const next=nl?`<div class="lnext"><div><span class="tag">Up next in ${esc(lessonArea)}</span><b>${esc(nl[1].name)} · unit ${nu+1}</b><span class="note">${esc(nl[1].units[nu].title)}</span></div><button class="go" data-lesson="${nl[0]}" data-unit="${nu}">${nu?"Continue":"Start"}</button></div>`:"";
-  const chips=`<div class="lchips" role="tablist" aria-label="Choose an area">${areas.map(a=>{const ls=ent.filter(([k,L])=>L.area===a),tot=ls.reduce((t,[k,L])=>t+L.units.length,0),dn=ls.reduce((t,[k,L])=>t+Math.min(lessonDone(k),L.units.length),0);
-    return `<button class="chipb lchip" role="tab" data-larea="${esc(a)}" aria-pressed="${a===lessonArea}">${esc(a)}<small>${dn}/${tot}</small></button>`}).join("")}</div>`;
+  const chip=a=>{const ls=ent.filter(([k,L])=>L.area===a),tot=ls.reduce((t,[k,L])=>t+L.units.length,0),dn=ls.reduce((t,[k,L])=>t+Math.min(lessonDone(k),L.units.length),0);
+    return `<button class="chipb lchip" role="tab" data-larea="${esc(a)}" aria-pressed="${a===lessonArea}">${esc(a)}<small>${dn}/${tot}</small></button>`};
+  const MAINA=["Sales & Trading","Fixed Income","Macro & Fed","Careers"],mainA=areas.filter(a=>MAINA.includes(a)||a===lessonArea),moreA=areas.filter(a=>!mainA.includes(a)),trk=moreA.filter(a=>a==="Asset Management"||a==="Wealth Management"),oth=moreA.filter(a=>!trk.includes(a));
+  const chips=`<div class="lchips" role="tablist" aria-label="Choose an area">${mainA.map(chip).join("")}${moreA.length?`<button class="chipb" data-lmore="1" aria-expanded="${lessonMore}">More ${lessonMore?"▴":"▾"}</button>`:""}</div>${lessonMore&&moreA.length?`<div class="lmorebox">${trk.length?`<div class="fgrp">CAREER TRACKS</div><div class="lchips">${trk.map(chip).join("")}</div>`:""}${oth.length?`<div class="fgrp">OTHER</div><div class="lchips">${oth.map(chip).join("")}</div>`:""}</div>`:""}`;
   const tiers=[...new Set(ent.filter(([k,L])=>L.area===lessonArea).map(([k,L])=>L.tier))].sort((x,y)=>x-y);
   const t1="";
   const body=t1+tiers.map(n=>`<div class="ltier"><span class="tag">Tier ${n} · ${esc(tierName(lessonArea,n))}${n>tierOpenN(lessonArea)?" · locked":""}</span></div>${ent.filter(([k,L])=>L.area===lessonArea&&L.tier===n).map(([k,L])=>row(k,L)).join("")}`).join("");
