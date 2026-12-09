@@ -412,7 +412,7 @@ button.go.alt{background:transparent;color:var(--ink)}
     <button class="tab" data-go="badges"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10l-2 7H9zM12 9a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm0 3 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg><span>Badges</span></button>
     <button class="tab" data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-9 10a9 9 0 0 1 18 0z"/></svg><span>Profile</span></button>
   </nav>
-  <div class="chip"><div><b id="aLvl">Lv 1</b><div class="minibar"><i id="aBar"></i></div></div><button class="mute" id="mute" aria-pressed="true">Sound on</button></div>
+  <div class="chip"><div><b id="aLvl">Lv 1</b><div class="minibar"><i id="aBar"></i></div></div><button class="mute" id="theme" aria-pressed="false">Dark mode</button><button class="mute" id="mute" aria-pressed="true">Sound on</button></div>
 </div></header>
 
 <main id="pages">
@@ -1337,7 +1337,7 @@ function migrate(){let ch=false;
   Object.keys(S.mm||{}).forEach(id=>{if(MMS[id]&&!MMS[id].sprint&&mmPassed(id)&&!S.mmSrs[id]){S.mmSrs[id]={b:0,due:addD(today(),2)};ch=true}});
   return ch}
 
-let last="floor",AC=null,muted=false;try{muted=localStorage.getItem("tt-mute")==="1"}catch(e){}
+let last="floor",AC=null,muted=false,dark=false;try{muted=localStorage.getItem("tt-mute")==="1"}catch(e){};try{dark=localStorage.getItem("tt-theme")==="dark";if(dark)document.documentElement.dataset.theme="dark"}catch(e){}
 const QUESTS=[["a","Answer 10 questions",10],["c","Hit a 5× combo",5],["l","Score 10+ in Lightning",10]];
 const ME=`<svg class="me" viewBox="0 0 22 30" aria-label="You are here"><circle cx="11" cy="7" r="5" fill="#ffd9b8"/><path d="M6 6a5 5 0 0 1 10 0" fill="none" stroke="#12131a" stroke-width="2"/><rect x="4" y="5" width="2.5" height="4" rx="1" fill="#17a673"/><path d="M4 30v-9a7 7 0 0 1 14 0v9z" fill="#12131a"/><path d="M11 14l-1.5 2 1.5 8 1.5-8z" fill="#17a673"/></svg>`;
 const mk=q=>({t:q[0],d:q[1],q:q[2],right:q[3][0],ch:shuffle(q[3]),why:q[4],sa:q[5]||SA[q[2]]||null});
@@ -1535,7 +1535,7 @@ function render(){
   $("hAcc").textContent=S.stats?.a?Math.round(100*S.stats.c/S.stats.a)+"%":"—";
   {const ot=T.filter(t=>topicOpen(t[0]));$("hLit").textContent=ot.filter(t=>stars(pts(t[0]))===3).length+"/"+ot.length}
   
-  $("mute").textContent=muted?"Sound off":"Sound on";$("mute").setAttribute("aria-pressed",String(!muted));
+  $("mute").textContent=muted?"Sound off":"Sound on";$("mute").setAttribute("aria-pressed",String(!muted));$("theme").textContent=dark?"Light mode":"Dark mode";$("theme").setAttribute("aria-pressed",String(dark));
   $("quests").innerHTML=QUESTS.map(([k,label,goal])=>{const v=Math.min(goal,S.quest[k]||0),done=S.quest.done.includes(k);return`<div class="qt${done?" done":""}"><span class="qck">${done?"✓":""}</span><b>${label}</b><span class="num">${v}/${goal}</span><div class="qbar"><i style="width:${v/goal*100}%"></i></div></div>`}).join("");
   $("lbest").textContent=S.best?.light?`Lightning best: ${S.best.light} right in 60s`:"Lightning: as many mental math and bps questions as you can in 60 seconds.";
   document.querySelector(".tgrid").append($("detail"));
@@ -1758,7 +1758,7 @@ document.addEventListener("click",e=>{
   const id=e.target.closest("button")?.id;
   if(id==="play")start("floor");else if(id==="boss")start("boss");else if(id==="quick")start("quick");else if(id==="light")start("lightning");
   else if(id==="life")lifeline();else if(id==="idk")answer(-2);else if(id==="next")next();else if(id==="again")start(last);else if(id==="home2"||id==="quit")home();
-  else if(id==="mute"){muted=!muted;try{localStorage.setItem("tt-mute",muted?"1":"0")}catch(e){}render()}
+  else if(id==="mute"){muted=!muted;try{localStorage.setItem("tt-mute",muted?"1":"0")}catch(e){}render()}else if(id==="theme"){dark=!dark;try{localStorage.setItem("tt-theme",dark?"dark":"light")}catch(e){}document.documentElement.dataset.theme=dark?"dark":"light";render()}
 });
 document.addEventListener("keydown",e=>{
   if(!$("tutor").hidden){if(e.key==="Escape")closeTutor();return}
