@@ -358,18 +358,29 @@ function renderSiege(){const root=$("sgRoot");if(!root)return;const s=S.siege,ng
   <div class="card sgc"><h2>&gt; TOWER_UPGRADES</h2><p class="note">Cosmetic only. See them on the Practice tab.</p><div class="sgshop">${COSM.map(([id,nm,cost])=>{const own=s.own.includes(id),on=s.eq.includes(id);return `<div class="sgitem"><b>${nm}</b>${own?`<button class="go sm ${on?"":"alt"}" data-sg="eq:${id}">${on?"On":"Off"}</button>`:`<button class="go sm" data-sg="buy:${id}" ${s.coins<cost?"disabled":""}>${cost} coins</button>`}</div>`}).join("")}</div></div>`}
 /* ---- Office walk: move through a floor's rooms, one topic per room ---- */
 const walkRows=id=>Q.filter(q=>q[0]===id&&taught(q[2]));
+const walkRooms=()=>inArea(sel).filter(id=>unlocked(id)&&walkRows(id).length);
 function startWalk(){
   ensureQuest();clearInterval(tick);migrate();
-  const rooms=inArea(sel).filter(id=>unlocked(id)&&walkRows(id).length);
+  const rooms=walkRooms();
   if(!rooms.length){toast("No rooms open on this floor yet.");return}
   R={mode:"walk",area:"Office walk · "+sel,qs:[],i:0,ok:0,combo:0,best:0,xp:0,qx:0,res:[],times:[],sk:{},delta:{},life:true,L0:lvl(S.xp||0),t0:Date.now(),walk:{rooms,r:0,tries:0,st:rooms.map(()=>0),seen:new Set()}};
-  last="walk";document.body.classList.add("playing","tt-run");scrollTo({top:0});walkPush();show()}
+  last="walk";document.body.classList.add("playing","tt-run");$("wkscene")?.remove();scrollTo({top:0});walkPush();show();walkDraw(false)}
 function walkPush(){const g=R.walk,id=g.rooms[g.r],rows=walkRows(id);let c=rows.filter(q=>!g.seen.has(q[2]));if(!c.length)c=rows;const row=pick(c);g.seen.add(row[2]);R.qs.push(mk(row));R.i=R.qs.length-1}
-function walkHit(ok){const g=R.walk;g.tries++;if(ok)g.st[g.r]=1;else if(g.tries>=3)g.st[g.r]=2;$("pips").innerHTML=walkScene()}
-function walkNext(){const g=R.walk;if(g.st[g.r]){g.r++;g.tries=0;if(g.r>=g.rooms.length)return finish()}walkPush();show()}
+function walkHit(ok){const g=R.walk;g.tries++;if(ok)g.st[g.r]=1;else if(g.tries>=3)g.st[g.r]=2;$("pips").innerHTML=walkScene();walkDraw(false)}
+function walkNext(){const g=R.walk;if(g.moving)return;
+  if(!g.st[g.r]){walkPush();return show()}
+  g.r++;g.tries=0;if(g.r>=g.rooms.length){g.r=g.rooms.length-1;return finish()}
+  g.moving=true;R.locked=true;R.primer=true;$("pips").innerHTML=walkScene();walkDraw(true);
+  setTimeout(()=>{if(R&&R.walk===g){g.moving=false;R.primer=false;walkPush();show()}},900)}
+const WKC=190,wkShort=s=>s.length>22?s.slice(0,21)+"…":s;
+function walkDraw(walking){const g=R.walk;let el=$("wkscene");
+  if(!el){el=document.createElement("div");el.id="wkscene";el.className="wkscene";$("qcard").before(el);
+    el.innerHTML=`<div class="wktrack" id="wktrack" style="width:${g.rooms.length*WKC}px">${g.rooms.map((id,i)=>`<div class="wkroom k${i%5}" style="left:${i*WKC}px"><div class="wksign">${i+1} · ${esc(wkShort(TOP[id].name))}</div><b class="wkwin"></b><b class="pr"></b><b class="pr2"></b><div class="wkdoor" id="wkd${i}"></div></div>`).join("")}</div><div class="wkme" id="wkme"><i class="h"></i><i class="b"></i><i class="l1"></i><i class="l2"></i></div>`}
+  const x=el.clientWidth/2-(g.r+.5)*WKC;$("wktrack").style.transform=`translateX(${x}px)`;
+  g.rooms.forEach((_,i)=>{const d=$("wkd"+i);if(d){d.classList.toggle("o",g.st[i]===1);d.classList.toggle("w",g.st[i]===2)}});
+  const me=$("wkme");me.classList.toggle("walking",!!walking);if(walking)setTimeout(()=>me.classList.remove("walking"),880)}
 function walkScene(){const g=R.walk,n=g.rooms.length;
-  requestAnimationFrame(()=>{const r=$("wkrow"),c=r?.querySelector(".wkd.c");if(r&&c)r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.offsetWidth/2});
-  return `<div class="wk"><div class="wkt">ROOM ${Math.min(g.r+1,n)} OF ${n} · ${esc(TOP[g.rooms[g.r]].name)}</div><div class="wkrow" id="wkrow">${g.rooms.map((id,i)=>{const s=i<g.r||g.st[i]?(g.st[i]===2?"w":"p"):i===g.r?"c":"n";return `<div class="wkd ${s}" title="${esc(TOP[id].name)}"><span>${i+1}</span>${i===g.r?`<i class="wkme"></i>`:""}</div>`}).join("")}</div><div class="wkh">${g.tries&&!g.st[g.r]?"Wrong. Try another one in this room.":g.st[g.r]===1?"Door open. Walk on.":g.st[g.r]===2?"The receptionist waves you through. Review this room later.":"Answer right to open the door."}</div></div>`}
+  return `<div class="wk"><div class="wkt">ROOM ${g.r+1} OF ${n} · ${esc(TOP[g.rooms[g.r]].name)}</div><div class="wkh">${g.moving?"Walking to the next room…":g.tries&&!g.st[g.r]?"Wrong. Try another one in this room.":g.st[g.r]===1?"Door open. Press next to walk on.":g.st[g.r]===2?"The receptionist waves you through. Review this room later.":"Answer right to open the door."}</div></div>`}
 /* ---- pages ---- */
 const PAGES=["home","tower","lessons","math","review","siege","badges","profile"];let page="home";
 function go(p,push){if(!PAGES.includes(p))p="home";page=p;
@@ -591,7 +602,7 @@ function render(){
   $("detail").innerHTML=`<div class="dhead"><h2>${esc(sel)}</h2><button class="x sm" id="closefloor" aria-label="Close floor">✕</button></div>
   <p class="note" style="margin-top:-8px">${Math.round(avg(sel))}% mastery, ${sel==="Mental math"?Object.keys(MMS).filter(mmPassed).length+" of "+Object.keys(MMS).length+" skills passed":mastered+" of "+ids.length+" topics mastered"}${S.bosses?.[sel]?" · boss beaten ★":""}</p>
   ${tierLadder(sel)}
-  <div class="btns">${playable?`<button class="go" id="play">Play this floor</button><button class="go alt" id="walk">Walk the office</button>`:lk.map(k=>`<button class="go" data-lesson="${k}" data-unit="${Math.min(lessonDone(k),LESSONS[k].units.length-1)}">Start the ${esc(LESSONS[k].name)} lesson</button>`).join("")}<button class="go lime" id="boss" ${bossOk?"":"disabled"}>${bossOk?"Boss round":"Boss locked · "+Math.round(avg(sel))+"/50%"}</button></div>
+  <div class="btns">${playable?`<button class="go" id="play">Play this floor</button>`:lk.map(k=>`<button class="go" data-lesson="${k}" data-unit="${Math.min(lessonDone(k),LESSONS[k].units.length-1)}">Start the ${esc(LESSONS[k].name)} lesson</button>`).join("")}<button class="go lime" id="boss" ${bossOk?"":"disabled"}>${bossOk?"Boss round":"Boss locked · "+Math.round(avg(sel))+"/50%"}</button></div>
   <p class="note">${bossOk?"Boss: 10 questions, 20 seconds each. Get 8 right for +300 XP.":"Boss unlocks at 50% floor mastery."}</p>
   ${lk.length?`<p class="note">${lk.map(k=>esc(LESSONS[k].name)).join(" and ")} topics unlock as you finish their lesson units.</p>`:""}
   ${sel==="Mental math"?`<div class="nx" style="margin:6px 0 12px"><span class="tag">Mental math ladder</span><b>${MM_LEVELS.length} levels, ${Object.keys(MMS).length} skills</b><button class="go sm" data-go="math">Open the Math tab</button></div>`:""}
@@ -627,7 +638,7 @@ function buildRound(mode){
   return quick?shuffle(out):out;
 }
 function start(mode){
-  if(mode==="walk")return startWalk();
+  if(mode==="walk"||(mode==="floor"&&walkRooms().length))return startWalk();
   if(mode==="siege")return siegeStart();
   ensureQuest();clearInterval(tick);migrate();
   const sk=mode.startsWith("mm:")?mmSkill(mode.slice(3)):null;
@@ -736,7 +747,7 @@ async function save(){
   if(!ref)return;
   try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){$("saveNote").textContent="Couldn't sync this round. It's kept on this device for now."}
 }
-function home(){clearInterval(tick);LS=null;const had=R&&R.res.length;document.body.classList.remove("playing","sg-run","tt-run");R=null;if(had)save();render()}
+function home(){clearInterval(tick);LS=null;const had=R&&R.res.length;document.body.classList.remove("playing","sg-run","tt-run");$("wkscene")?.remove();R=null;if(had)save();render()}
 
 let CUR=null,SAMPLE=null,TUT=null;
 (async()=>{try{SAMPLE=window.claude?await window.claude.use("sample"):null}catch(e){SAMPLE=null}})();
@@ -806,7 +817,7 @@ document.addEventListener("click",e=>{
   }
   const id=e.target.closest("button")?.id;
   if(id==="play")start("floor");else if(id==="boss")start("boss");else if(id==="quick")start("quick");else if(id==="light")start("lightning");
-  else if(id==="walk")start("walk");else if(id==="life")lifeline();else if(id==="sgskip")siegeSkip();else if(id==="idk")answer(-2);else if(id==="next")next();else if(id==="again")start(last);else if(id==="home2"||id==="quit")home();
+  else if(id==="life")lifeline();else if(id==="sgskip")siegeSkip();else if(id==="idk")answer(-2);else if(id==="next")next();else if(id==="again")start(last);else if(id==="home2"||id==="quit")home();
   else if(id==="mute"){muted=!muted;try{localStorage.setItem("tt-mute",muted?"1":"0")}catch(e){}render()}else if(id==="theme"){dark=curTheme()!=="dark";try{localStorage.setItem("tt-theme",dark?"dark":"light")}catch(e){}document.documentElement.dataset.ttTheme=dark?"dark":"light";render()}
 });
 document.addEventListener("keydown",e=>{
