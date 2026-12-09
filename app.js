@@ -307,19 +307,20 @@ function siegeStart(){
   S.siege.runs++;
   R={mode:"siege",area:"SIEGE",qs:[],i:0,ok:0,combo:0,best:0,xp:0,qx:0,res:[],times:[],sk:{},delta:{},life:false,L0:lvl(S.xp||0),t0:Date.now(),
     siege:{e:0,hp:ENEMIES[0][1],hist:[ENEMIES[0][1]],pnl:0,lives:3,skip:0,shield:false,dbl:"",coin:false,lc:0,kills:0,right:0,seen:new Set(),gq:siegeGhosts(2)}};
-  last="siege";document.body.classList.add("playing","sg-run");siegeTape();scrollTo({top:0});siegePush();show()}
+  last="siege";document.body.classList.add("playing","sg-run","tt-run");siegeTape();scrollTo({top:0});siegePush();show()}
 const SGTK=["ANLST","ASSOC","VP","MD","HEAD"];
 function siegeTape(){const box=document.getElementById("sgtape")||(()=>{const d=document.createElement("div");d.id="sgtape";d.className="sgtape";document.querySelector("#quiz .wrap").prepend(d);return d})();
   const one=SGTK.map(k=>{const v=(20+Math.random()*80).toFixed(2),u=Math.random()>.45;return `<span class="${u?"up":"dn"}">${k} ${v} ${u?"▲":"▼"}${(Math.random()*3).toFixed(1)}%</span>`}).join("");box.innerHTML=`<div>${one}${one}${one}</div>`}
 function siegeSpark(h,mx){const n=Math.max(h.length,2),pts=h.map((v,i)=>`${(i/(n-1))*100},${22-(Math.max(0,v)/mx)*20}`).join(" ");return `<svg class="sgsp" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 function siegeBar(){const g=R.siege,[nm,mx]=ENEMIES[g.e],hp=Math.max(0,g.hp),ch=((hp-mx)/mx*100).toFixed(1);
   return `<div class="sgbar"><div class="sgtk"><b>${SGTK[g.e]}.INT</b><span>${nm}</span></div><div class="sgpx" id="sgpx">${hp.toFixed(2)}</div><div class="sgchg">${hp<mx?"▼ "+ch+"%":"— 0.0%"}</div>${siegeSpark(g.hist,mx)}<div class="sgrow"><span class="sgl" aria-label="${g.lives} lives">LIVES ${"●".repeat(Math.max(0,g.lives))}${"○".repeat(Math.max(0,3-g.lives))}</span><span class="sgp">P&amp;L ${g.pnl?"+$"+g.pnl.toLocaleString("en-US"):"$0"}</span>${g.skip?`<button class="life" id="sgskip">SKIP ×${g.skip}</button>`:""}</div></div>`}
+const comboHTML=n=>n<2?"":`<span class="cmb" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>${n}× COMBO`;
 function siegeFx(c){const q=$("quiz");q.classList.remove("sg-hit","sg-miss");void q.offsetWidth;q.classList.add(c)}
 function siegeHit(ok,ms,q){const g=R.siege,gh=S.siege.ghosts;
   if(ok){let d=10+5*(q.d-1)+Math.min(10,2*R.combo)+(ms<8000?5:0);if(g.dbl&&TOP[q.t]?.area===g.dbl)d*=2;g.hp-=d;g.hist.push(g.hp);g.pnl+=d*100;g.right++;g.lc=R.combo;pop("-"+d+" HP");siegeFx("sg-hit");
     if(gh[q.q]&&++gh[q.q].n>=2)delete gh[q.q]}
   else{siegeFx("sg-miss");g.lives--;if(g.shield){g.shield=false;R.combo=g.lc}else g.lc=0;gh[q.q]={t:q.t,n:0,r:S.siege.runs}}
-  $("pips").innerHTML=siegeBar();$("combo").textContent=R.combo>=2?`${R.combo}× combo`:""}
+  $("pips").innerHTML=siegeBar();$("combo").innerHTML=comboHTML(R.combo)}
 function siegeSkip(){const g=R?.siege;if(!g||R.locked||!g.skip)return;g.skip--;siegePush();show()}
 function siegeNext(){const g=R.siege;
   if(g.lives<=0)return finish();
@@ -613,14 +614,14 @@ function start(mode){
   const sk=mode.startsWith("mm:")?mmSkill(mode.slice(3)):null;
   R={mode,skill:sk,timed:mode==="lightning"?60:sk&&sk.sprint?sk.sprint:0,area:sk?"Mental math · "+sk.name:mode==="review"?"Review":mode==="quick"?"Daily desk":mode==="lightning"?"Lightning round":sel,boss:mode==="boss",qs:buildRound(mode),i:0,ok:0,combo:0,best:0,xp:0,qx:0,res:[],times:[],sk:{},delta:{},life:mode!=="lightning"&&!sk,L0:lvl(S.xp||0),t0:Date.now()};
   if(!R.qs.length){R=null;toast("No questions ready here yet.");return}
-  last=mode;document.body.classList.add("playing");scrollTo({top:0});
+  last=mode;document.body.classList.add("playing","tt-run");scrollTo({top:0});
   show();
 }
 function show(){
   const q=R.qs[R.i],L=!!R.timed,PR=q.pr||PRIMER[q.t];
   $("qArea").textContent=(R.boss?"Boss · ":"")+R.area;
   $("pips").innerHTML=R.siege?siegeBar():L?`<span class="lscore">${R.ok} right</span>`:R.qs.map((_,i)=>`<span class="pip ${i<R.i?(R.res[i]?"ok":"no"):i===R.i?"now":""}"></span>`).join("");
-  $("combo").textContent=R.combo>=2?`${R.combo}× combo`:"";
+  $("combo").innerHTML=comboHTML(R.combo);
   if(q.card&&!q.primed){R.primer=true;R.locked=true;
     $("qcard").innerHTML=`<div class="tp">Mental math · Level ${R.skill.level} · learn the trick first</div><h3>${esc(q.tn)}</h3><div class="lbody">${esc(q.pr)}</div><div class="btns" style="margin-top:20px"><button class="go" id="primed">${L?"Start the "+R.timed/60+"-minute clock":"Got it, start the drill"} ↵</button></div>`;
     $("primed").focus();return}
@@ -655,13 +656,14 @@ function answer(k){
   else if(!R.primer){S.misses=(S.misses||[]).filter(m=>m.q!==q.q);const mi={t:q.t,q:q.q,a:q.right,at:today(),n:0,due:addD(today(),1),src:R.mode==="lightning"?"Lightning":R.skill?"Math drill":R.mode==="quick"?"Daily desk":R.mode==="review"?"Review":R.boss?"Boss round":"Practice"};if(!QTEXT.has(q.q))mi.x={ch:q.ch||[],why:q.why||"",sa:q.sa||null,tn:q.tn||"",d:q.d||1};S.misses.push(mi);S.misses=S.misses.slice(-150)}}
   if(!R.primer)srsAnswer(q.t,ok);S.topics[q.t]=nv;R.delta[q.t]=(R.delta[q.t]||0)+(nv-cur);
   checkQuests();if(R.siege)siegeHit(ok,ms,q);
-  $("combo").textContent=R.combo>=2?`${R.combo}× combo`:"";
+  $("combo").innerHTML=comboHTML(R.combo);if(!L&&!R.siege)siegeFx(ok?"sg-hit":"sg-miss");
   if(L){if(q.sa){const f=document.createElement("div");f.className="sa-fb "+(ok?"ok":"no");f.textContent=ok?"Correct":"Answer: "+q.right;$("saform")?.after(f)}$("pips").innerHTML=`<span class="lscore">${R.ok} right</span>`;setTimeout(()=>{if(R&&R.timed&&R.qs[R.i]===q)next()},ok?300:900);return}
   CUR={q:q.q,right:q.right,why:q.why,topic:q.tn||TOP[q.t]?.name||q.t,picked:k>=0?q.ch[k]:idk?"I don't know":k===-1?"(ran out of time)":(R.given||"(self-graded)"),ok};
   const w=$("why");w.innerHTML=`<b style="color:var(--${ok?"good":"bad"})">${ok?pick(["Correct.","Nailed it.","Clean.","That's the one."]):idk?"Good call not guessing. Here's the answer:":k===-1?"Time's up.":"Not quite."}</b> ${q.sa&&(q.sa.type!=="reveal"||idk)?`${q.sa.type==="mkt"?"True value":"Answer"}: <b>${esc(q.right)}</b>. `:""}${esc(q.why)}<div class="btns" style="margin-top:12px"><button class="go" id="next">${R.i+1<R.qs.length?"Next":"See results"} ↵</button><button class="go alt" id="deeper">Explain deeper</button></div>`;w.classList.add("show");
   $("next").focus();
 }
 function next(){if(!R)return;if(R.siege)return siegeNext();if(R.i+1<R.qs.length){R.i++;show()}else finish()}
+const rankHTML=f=>{const k=f>=1?"S":f>=.9?"A":f>=.75?"B":f>=.5?"C":"D";return `<div class="rank r${k}">RANK ${k}</div>`};
 function finish(){
   if(!R)return;clearInterval(tick);migrate();if(R.siege)return siegeEnd();
   const L=!!R.timed,LT=R.mode==="lightning",n=L?R.res.length:R.qs.length,perfect=!L&&R.ok===n,passed=R.boss&&R.ok>=Math.ceil(n*0.8);
@@ -699,7 +701,7 @@ function finish(){
   const ds=Object.entries(R.delta).filter(([,v])=>v).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,6);
   const weakest=T.map(t=>t[0]).filter(i=>i!=="mm"&&i!=="fi_bps"&&unlocked(i)&&topicOpen(i)).sort((a,b)=>pts(a)-pts(b))[0];
   $("pips").innerHTML=L?"":R.res.map(r=>`<span class="pip ${r?"ok":"no"}"></span>`).join("");$("combo").textContent="";
-  $("qcard").innerHTML=`<div class="res"><div class="tp">${esc(R.area)}${R.boss?" boss":""}</div><div class="big">${R.ok}${L?"":"/"+n}</div>${LT?`<p>${R.pb?"New personal best!":"Best: "+(S.best?.light||0)}</p>`:""}${mmLine?`<p><b>${mmLine}</b></p>`:""}
+  $("qcard").innerHTML=`<div class="res"><div class="tp">${esc(R.area)}${R.boss?" boss":""}</div><div class="big">${R.ok}${L?"":"/"+n}</div>${L?"":rankHTML(R.ok/n)}${LT?`<p>${R.pb?"New personal best!":"Best: "+(S.best?.light||0)}</p>`:""}${mmLine?`<p><b>${mmLine}</b></p>`:""}
   ${up?`<div class="lvup">Promoted! You're now ${esc(title(Lv))}</div>`:""}
   ${R.boss?`<p><b>${passed?"Boss beaten. +300 XP":`The boss holds. You need ${Math.ceil(n*0.8)}/${n}.`}</b></p>`:""}
   <p class="xpline"><b class="num">+${total} XP</b> · ${R.xp} from answers${bonus?` · ${bonus} bonus (${[daily?"first round today":"",perfect?"perfect":"",passed?"boss":"",R.firstPass?"skill passed":""].filter(Boolean).join(", ")})`:""}${R.qx?` · ${R.qx} quests`:""} · best combo ${R.best}</p>
@@ -715,7 +717,7 @@ async function save(){
   if(!ref)return;
   try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){$("saveNote").textContent="Couldn't sync this round. It's kept on this device for now."}
 }
-function home(){clearInterval(tick);LS=null;const had=R&&R.res.length;document.body.classList.remove("playing","sg-run");R=null;if(had)save();render()}
+function home(){clearInterval(tick);LS=null;const had=R&&R.res.length;document.body.classList.remove("playing","sg-run","tt-run");R=null;if(had)save();render()}
 
 let CUR=null,SAMPLE=null,TUT=null;
 (async()=>{try{SAMPLE=window.claude?await window.claude.use("sample"):null}catch(e){SAMPLE=null}})();
