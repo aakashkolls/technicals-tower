@@ -310,7 +310,7 @@ function startReview(){if(!reviewSets().ready.length){toast("Nothing due yet. Mi
 const dueCount=()=>reviewSets().ready.length+dueTopics().length;
 // Suggest lessons in the order that matches the recruiting priorities: S&T areas first, then the rest.
 const LESSON_PRIORITY=["Fixed Income","Macro & Fed","Markets & Trading","Brain teasers","How Finance Works","Asset Management","Wealth Management","Valuation","Accounting"];
-function nextLesson(){const pr=a=>{const i=LESSON_PRIORITY.indexOf(a);return i<0?99:i};const ls=Object.entries(LESSONS).filter(([k])=>lessonOpen(k)).sort((x,y)=>pr(x[1].area)-pr(y[1].area)||x[1].tier-y[1].tier);return ls.find(([k,L])=>{const d=lessonDone(k);return d>0&&d<L.units.length})||ls.find(([k,L])=>lessonDone(k)<L.units.length)}
+function nextLesson(area){const pr=a=>{const i=LESSON_PRIORITY.indexOf(a);return i<0?99:i};const ls=Object.entries(LESSONS).filter(([k,L])=>lessonOpen(k)&&(!area||L.area===area)).sort((x,y)=>pr(x[1].area)-pr(y[1].area)||x[1].tier-y[1].tier);return ls.find(([k,L])=>{const d=lessonDone(k);return d>0&&d<L.units.length})||ls.find(([k,L])=>lessonDone(k)<L.units.length)}
 function startHere(){if(reviewSets().ready.length){start("review");return}if(dueTopics().length){start("quick");return}const lk=nextLesson();if(lk){startLesson(lk[0],lessonDone(lk[0]));return}start("quick")}
 function hereWhy(){if(reviewSets().ready.length)return"a review round";if(dueTopics().length)return"your Daily desk (topics are due)";const lk=nextLesson();return lk?`the ${LESSONS[lk[0]].name} lesson`:"your Daily desk"}
 
@@ -720,8 +720,8 @@ const taught=q=>{const n=NEED[q];if(n&&lessonDone("bonds")<n)return false;const 
 let lessonArea=null;
 function renderLessons(){
   const ent=Object.entries(LESSONS),areas=AREAS.filter(a=>ent.some(([k,L])=>L.area===a));
-  const nl=nextLesson();
-  if(!lessonArea||!areas.includes(lessonArea))lessonArea=nl?nl[1].area:areas[0];
+  if(!lessonArea||!areas.includes(lessonArea)){const g=nextLesson();lessonArea=g?g[1].area:areas[0]}
+  const nl=nextLesson(lessonArea);
   const row=(k,L)=>{const n=L.units.length;
     if(!lessonOpen(k))return `<div class="lrow lock"><div class="lmain"><b>🔒 ${esc(L.name)}</b><span class="note">${unlockHow(L.area,L.tier)}</span></div></div>`;
     const d=Math.min(lessonDone(k),n),all=d>=n;
@@ -730,11 +730,12 @@ function renderLessons(){
       <details class="ulist"><summary>See all ${n} units</summary><ol class="units">${L.units.map((u,i)=>`<li><button class="unit ${i<d?"done":i===d?"cur":"locked"}" data-lesson="${k}" data-unit="${i}" ${i>d?"disabled":""}><span class="un num">${i<d?"✓":i+1}</span><span>${esc(u.title)}</span>${i>d?`<span class="note">Locked</span>`:""}</button></li>`).join("")}</ol></details></div>
       <button class="go${all?" alt":""}" data-lesson="${k}" data-unit="${all?0:d}">${all?"Review":d?"Continue":"Start"}</button></div>`};
   const nu=nl?Math.min(lessonDone(nl[0]),nl[1].units.length-1):0;
-  const next=nl?`<div class="lnext"><div><span class="tag">Up next</span><b>${esc(nl[1].name)} · unit ${nu+1}</b><span class="note">${esc(nl[1].units[nu].title)}</span></div><button class="go" data-lesson="${nl[0]}" data-unit="${nu}">${nu?"Continue":"Start"}</button></div>`:"";
+  const next=nl?`<div class="lnext"><div><span class="tag">Up next in ${esc(lessonArea)}</span><b>${esc(nl[1].name)} · unit ${nu+1}</b><span class="note">${esc(nl[1].units[nu].title)}</span></div><button class="go" data-lesson="${nl[0]}" data-unit="${nu}">${nu?"Continue":"Start"}</button></div>`:"";
   const chips=`<div class="lchips" role="tablist" aria-label="Choose an area">${areas.map(a=>{const ls=ent.filter(([k,L])=>L.area===a),tot=ls.reduce((t,[k,L])=>t+L.units.length,0),dn=ls.reduce((t,[k,L])=>t+Math.min(lessonDone(k),L.units.length),0);
     return `<button class="chipb lchip" role="tab" data-larea="${esc(a)}" aria-pressed="${a===lessonArea}">${esc(a)}<small>${dn}/${tot}</small></button>`}).join("")}</div>`;
   const tiers=[...new Set(ent.filter(([k,L])=>L.area===lessonArea).map(([k,L])=>L.tier))].sort((x,y)=>x-y);
-  const body=tiers.map(n=>`<div class="ltier"><span class="tag">Tier ${n} · ${esc(tierName(lessonArea,n))}${n>tierOpenN(lessonArea)?" · locked":""}</span></div>${ent.filter(([k,L])=>L.area===lessonArea&&L.tier===n).map(([k,L])=>row(k,L)).join("")}`).join("");
+  const t1=tiers.includes(1)?"":`<div class="ltier"><span class="tag">Tier 1 · Foundations</span></div><div class="lrow"><div class="lmain"><b>Learn it in Practice</b><span class="note">Tier 1 here has no lesson. Each topic shows a short primer before its first question.</span></div><button class="go" data-floor="${esc(lessonArea)}">Practice</button></div>`;
+  const body=t1+tiers.map(n=>`<div class="ltier"><span class="tag">Tier ${n} · ${esc(tierName(lessonArea,n))}${n>tierOpenN(lessonArea)?" · locked":""}</span></div>${ent.filter(([k,L])=>L.area===lessonArea&&L.tier===n).map(([k,L])=>row(k,L)).join("")}`).join("");
   $("lessons").innerHTML=next+chips+body;
 }
 function startLesson(k,u){
