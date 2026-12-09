@@ -1,6 +1,8 @@
 {
 const AREAS=["How Finance Works","Fixed Income","Macro & Fed","Sales & Trading","Asset Management","Wealth Management","Valuation","Accounting","Brain teasers","Mental math"];
-const SEED={"Not started":0,"Weak":20,"Shaky":50,"Strong":85};
+// On the public website (github.io) every player starts from zero; in claude.ai the seeds are the owner's starting levels
+const PUBLIC=/\.github\.io$/.test(location.hostname);if(PUBLIC)document.documentElement.classList.add("public");
+const SEED=PUBLIC?{"Not started":0,"Weak":0,"Shaky":0,"Strong":0}:{"Not started":0,"Weak":20,"Shaky":50,"Strong":85};
 // Topics and starting status from the Finance Technicals Dashboard (snapshot Dec 2)
 const T=[
 ["fi_bond","Fixed Income","Bond definition","Shaky"],["fi_bvs","Fixed Income","Bond vs stock","Weak"],["fi_ind","Fixed Income","Indenture","Shaky"],

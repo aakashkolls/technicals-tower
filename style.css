@@ -396,3 +396,6 @@ button.go.alt{background:transparent;color:var(--ink)}
 .lrow .go{flex:none;min-width:110px}.lrow .lbar{margin:2px 0}
 .lrow.lock{opacity:.7;padding:10px 18px}.lrow.lock .lmain{gap:2px}.lrow.lock .lmain>b{font-size:15px}
 @media(max-width:560px){.lrow:not(.lock),.lnext{flex-direction:column;align-items:stretch}.lrow .go,.lnext .go{width:100%}}
+
+/* public website: hide features that need Claude */
+.public .claude-only,.public #askp,.public #askc,.public #deeper{display:none}
