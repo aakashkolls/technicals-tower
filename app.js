@@ -49,6 +49,12 @@ const LEGACY=new Set(["dcf","three","bonds"]);
   LESSONS[D.key]={name:D.name,area:D.area,tier:D.tier,blurb:D.blurb,badge:null,units:D.units};
   TIERS_PRACTICE[D.key].forEach(p=>Q.push(p));
  });}
+// Areas whose tier 1 used to be taught by primers inside Practice get a real tier-1 lesson here, one unit per topic: primer as the teaching card, first questions as the quiz
+{const have=new Set(Object.values(LESSONS).filter(L=>L.tier===1).map(L=>L.area));
+ [...new Set(T.filter(t=>t[4]===1).map(t=>t[1]))].forEach(a=>{if(have.has(a)||a==="Mental math")return;
+  const units=T.filter(t=>t[1]===a&&t[4]===1&&PRIMER[t[0]]).map(([id])=>{const qs=Q.filter(q=>q[0]===id&&!q[5]&&!SA[q[2]]&&q[3].length===4).slice(0,3).map(q=>[q[2],q[3],q[4]]);return{title:TOP[id].name,topics:[id],teach:[[TOP[id].name,PRIMER[id]]],qs}}).filter(u=>u.qs.length);
+  if(units.length)LESSONS["t1_"+a.replace(/\W+/g,"").toLowerCase()]={name:a,area:a,tier:1,blurb:"The basics, one idea at a time. Then practice them in the Practice tab.",badge:null,units}})}
+const LQS=new Set(Object.values(LESSONS).flatMap(L=>L.units.flatMap(u=>u.qs.map(x=>x[0]))));
 function checkSA(sa,txt){const t=String(txt).toLowerCase().replace(/(\d),(?=\d{3})/g,"$1").replace(/[−–]/g,"-").replace(/[,$°%¢]/g," ").trim();if(!t)return false;
   const nums=(t.match(/-?\d*\.?\d+/g)||[]).map(Number);
   if(sa.type==="mkt"){if(nums.length<2)return false;const lo=Math.min(nums[0],nums[1]),hi=Math.max(nums[0],nums[1]),v=sa.ans[0];return lo<=v&&v<=hi&&hi-lo<=sa.w*Math.abs(v)}
@@ -358,7 +364,7 @@ function renderSiege(){const root=$("sgRoot");if(!root)return;const s=S.siege,ng
   <div class="card sgc"><h2>&gt; TOWER_UPGRADES</h2><p class="note">Cosmetic only. See them on the Practice tab.</p><div class="sgshop">${COSM.map(([id,nm,cost])=>{const own=s.own.includes(id),on=s.eq.includes(id);return `<div class="sgitem"><b>${nm}</b>${own?`<button class="go sm ${on?"":"alt"}" data-sg="eq:${id}">${on?"On":"Off"}</button>`:`<button class="go sm" data-sg="buy:${id}" ${s.coins<cost?"disabled":""}>${cost} coins</button>`}</div>`}).join("")}</div></div>`}
 /* ---- Office walk: move through a floor's rooms, one topic per room ---- */
 // Practice uses bank questions, not the lesson-quiz copies, so it never repeats the lesson itself (unless a topic has too few others)
-const walkRows=id=>{const all=Q.filter(q=>q[0]===id&&taught(q[2])),own=all.filter(q=>!TAUGHT.has(q[2]));return own.length>=3?own:all};
+const walkRows=id=>{const all=Q.filter(q=>q[0]===id&&taught(q[2])),own=all.filter(q=>!TAUGHT.has(q[2])&&!LQS.has(q[2]));return own.length>=3?own:all};
 // Personal practice: topics you have learned, due and weakest first, up to 6 rooms
 function practiceFor(){const due=new Set(dueTopics());
   return T.map(t=>t[0]).filter(id=>id!=="mm"&&id!=="fi_bps"&&topicOpen(id)&&unlocked(id)&&!needsPrimer(id)&&walkRows(id).length)
@@ -366,7 +372,8 @@ function practiceFor(){const due=new Set(dueTopics());
 function renderPfy(){const el=$("pfy");if(!el)return;const ids=practiceFor();
   el.innerHTML=ids.length?`<h2>&gt; PRACTICE FOR YOU</h2><p class="note">Built from what you have learned, weakest first: ${ids.map(i=>esc(TOP[i].name)+" ("+Math.round(pts(i))+"%)").join(", ")}.</p><button class="go" id="pfystart">Start practice</button>`:`<h2>&gt; PRACTICE FOR YOU</h2><p class="note">Finish a lesson unit first. Practice builds itself from what you have learned.</p>`}
 function lessonPractice(){const ts=LS?.pt||[];LS=null;startWalk(ts,"Practice · lesson topics","mix")}
-const walkRooms=()=>inArea(sel).filter(id=>unlocked(id)&&walkRows(id).length);
+// A floor's walk = the topics you already know there, weakest first (max 6)
+const walkRooms=()=>inArea(sel).filter(id=>unlocked(id)&&!needsPrimer(id)&&walkRows(id).length).sort((a,b)=>pts(a)-pts(b)).slice(0,6);
 function startWalk(rooms=walkRooms(),label="Office walk · "+sel,mode="walk"){
   ensureQuest();clearInterval(tick);migrate();
   if(!rooms.length){toast("No rooms open on this floor yet.");return}
@@ -609,12 +616,11 @@ function render(){
   const lk=[...new Set(ids.filter(i=>!unlocked(i)).map(i=>LOCK[i]))],mastered=ids.filter(i=>stars(pts(i))===3).length;
   $("detail").innerHTML=`<div class="dhead"><h2>${esc(sel)}</h2><button class="x sm" id="closefloor" aria-label="Close floor">✕</button></div>
   <p class="note" style="margin-top:-8px">${Math.round(avg(sel))}% mastery, ${sel==="Mental math"?Object.keys(MMS).filter(mmPassed).length+" of "+Object.keys(MMS).length+" skills passed":mastered+" of "+ids.length+" topics mastered"}${S.bosses?.[sel]?" · boss beaten ★":""}</p>
-  ${tierLadder(sel)}
-  <div class="btns">${playable?`<button class="go" id="play">Play this floor</button>`:lk.map(k=>`<button class="go" data-lesson="${k}" data-unit="${Math.min(lessonDone(k),LESSONS[k].units.length-1)}">Start the ${esc(LESSONS[k].name)} lesson</button>`).join("")}<button class="go lime" id="boss" ${bossOk?"":"disabled"}>${bossOk?"Boss round":"Boss locked · "+Math.round(avg(sel))+"/50%"}</button></div>
+  ${(()=>{const rc=walkRooms();return rc.length?`<div class="recs"><span class="tag">RECOMMENDED FOR YOU</span>${rc.map(i=>`<div class="rec"><span>${esc(TOP[i].name)}</span><div class="tbar"><i style="width:${Math.round(pts(i))}%"></i></div><b>${Math.round(pts(i))}%</b></div>`).join("")}</div>`:`<p class="note">${sel==="Mental math"?"":"Nothing to practice here yet. Practice only uses what you have already learned, so start in Lessons."}</p>`})()}
+  <div class="btns">${walkRooms().length||sel==="Mental math"?`<button class="go" id="play">Play this floor</button>`:`<button class="go" id="tolessons">Learn it in Lessons first</button>`}<button class="go lime" id="boss" ${bossOk?"":"disabled"}>${bossOk?"Boss round":"Boss locked · "+Math.round(avg(sel))+"/50%"}</button></div>
   <p class="note">${bossOk?"Boss: 10 questions, 20 seconds each. Get 8 right for +300 XP.":"Boss unlocks at 50% floor mastery."}</p>
-  ${lk.length?`<p class="note">${lk.map(k=>esc(LESSONS[k].name)).join(" and ")} topics unlock as you finish their lesson units.</p>`:""}
   ${sel==="Mental math"?`<div class="nx" style="margin:6px 0 12px"><span class="tag">Mental math ladder</span><b>${MM_LEVELS.length} levels, ${Object.keys(MMS).length} skills</b><button class="go sm" data-go="math">Open the Math tab</button></div>`:""}
-  <details class="ulist"><summary>See all ${ids.length} topics (weakest first)</summary><ul class="topics">${weak.map(i=>`<li><div>${esc(TOP[i].name)}${unlocked(i)?`<div class="tbar"><i style="width:${Math.round(pts(i))}%"></i></div>`:""}</div>${unlocked(i)?`<span class="stars">${starStr(pts(i))}</span>`:`<span class="lock">Learn in the ${esc(LESSONS[LOCK[i]].name)} lesson</span>`}</li>`).join("")}</ul></details>`;}
+  <details class="ulist"><summary>See all ${ids.length} topics (weakest first)</summary><ul class="topics">${weak.map(i=>`<li><div>${esc(TOP[i].name)}${unlocked(i)?`<div class="tbar"><i style="width:${Math.round(pts(i))}%"></i></div>`:""}</div>${unlocked(i)&&!needsPrimer(i)?`<span class="stars">${starStr(pts(i))}</span>`:`<span class="lock">Not learned yet</span>`}</li>`).join("")}</ul></details>`;}
   const ms=(S.misses||[]).slice(-10).reverse();
   const mAll=S.misses||[];
   renderPages();
@@ -637,7 +643,7 @@ function buildRound(mode){
   const td=today(),missed=new Set((S.misses||[]).filter(m=>m.at!==td).map(m=>m.q)),missedToday=new Set((S.misses||[]).filter(m=>m.at===td).map(m=>m.q));
   if(pool.some(o=>o.q&&!missedToday.has(o.q[2])))for(let j=pool.length-1;j>=0;j--)if(pool[j].q&&missedToday.has(pool[j].q[2]))pool.splice(j,1);
   while(out.length<n&&pool.length){
-    const w=pool.map(o=>{const t=o.gen||o.q[0];if(o.q&&(used.has(o.i)||usedQ.has(o.q[2])))return 0;if(needsPrimer(t)&&!newSeen.has(t)&&newSeen.size>=cap)return 0;return 110-pts(t)+(o.q&&missed.has(o.q[2])?60:0)+(boss&&o.q?o.q[1]*10:0)});
+    const w=pool.map(o=>{const t=o.gen||o.q[0];if(o.q&&(used.has(o.i)||usedQ.has(o.q[2])))return 0;if(needsPrimer(t))return 0;return 110-pts(t)+(o.q&&missed.has(o.q[2])?60:0)+(boss&&o.q?o.q[1]*10:0)});
     const tot=w.reduce((a,b)=>a+b,0);if(!tot)break;
     let r=Math.random()*tot,k=0;while(r>w[k]){r-=w[k];k++}
     const o=pool[k];if(o.q)used.add(o.i);{const t=o.gen||o.q[0];if(needsPrimer(t))newSeen.add(t)}
@@ -647,7 +653,8 @@ function buildRound(mode){
 }
 function start(mode){
   if(mode==="mix")return startWalk(practiceFor(),"Practice for you","mix");
-  if(mode==="walk"||(mode==="floor"&&walkRooms().length))return startWalk();
+  if(mode==="walk")return startWalk();
+  if(mode==="floor"&&sel!=="Mental math"){if(walkRooms().length)return startWalk();toast("Learn this floor in Lessons first.");return}
   if(mode==="siege")return siegeStart();
   ensureQuest();clearInterval(tick);migrate();
   const sk=mode.startsWith("mm:")?mmSkill(mode.slice(3)):null;
@@ -826,7 +833,7 @@ document.addEventListener("click",e=>{
   }
   const id=e.target.closest("button")?.id;
   if(id==="play")start("floor");else if(id==="boss")start("boss");else if(id==="quick")start("quick");else if(id==="light")start("lightning");
-  else if(id==="pfystart")start("mix");else if(id==="lpractice")lessonPractice();else if(id==="life")lifeline();else if(id==="sgskip")siegeSkip();else if(id==="idk")answer(-2);else if(id==="next")next();else if(id==="again")start(last);else if(id==="home2"||id==="quit")home();
+  else if(id==="pfystart")start("mix");else if(id==="tolessons"){lessonArea=sel;renderLessons();go("lessons",true)}else if(id==="lpractice")lessonPractice();else if(id==="life")lifeline();else if(id==="sgskip")siegeSkip();else if(id==="idk")answer(-2);else if(id==="next")next();else if(id==="again")start(last);else if(id==="home2"||id==="quit")home();
   else if(id==="mute"){muted=!muted;try{localStorage.setItem("tt-mute",muted?"1":"0")}catch(e){}render()}else if(id==="theme"){dark=curTheme()!=="dark";try{localStorage.setItem("tt-theme",dark?"dark":"light")}catch(e){}document.documentElement.dataset.ttTheme=dark?"dark":"light";render()}
 });
 document.addEventListener("keydown",e=>{
@@ -863,7 +870,7 @@ function renderLessons(){
   const chips=`<div class="lchips" role="tablist" aria-label="Choose an area">${areas.map(a=>{const ls=ent.filter(([k,L])=>L.area===a),tot=ls.reduce((t,[k,L])=>t+L.units.length,0),dn=ls.reduce((t,[k,L])=>t+Math.min(lessonDone(k),L.units.length),0);
     return `<button class="chipb lchip" role="tab" data-larea="${esc(a)}" aria-pressed="${a===lessonArea}">${esc(a)}<small>${dn}/${tot}</small></button>`}).join("")}</div>`;
   const tiers=[...new Set(ent.filter(([k,L])=>L.area===lessonArea).map(([k,L])=>L.tier))].sort((x,y)=>x-y);
-  const t1=tiers.includes(1)?"":`<div class="ltier"><span class="tag">Tier 1 · Foundations</span></div><div class="lrow"><div class="lmain"><b>Learn it in Practice</b><span class="note">Tier 1 here has no lesson. Each topic shows a short primer before its first question.</span></div><button class="go" data-floor="${esc(lessonArea)}">Practice</button></div>`;
+  const t1="";
   const body=t1+tiers.map(n=>`<div class="ltier"><span class="tag">Tier ${n} · ${esc(tierName(lessonArea,n))}${n>tierOpenN(lessonArea)?" · locked":""}</span></div>${ent.filter(([k,L])=>L.area===lessonArea&&L.tier===n).map(([k,L])=>row(k,L)).join("")}`).join("");
   $("lessons").innerHTML=next+chips+body;
 }
