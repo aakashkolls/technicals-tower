@@ -1,5 +1,5 @@
 {
-const AREAS=["Fixed Income","Macro & Fed","Markets & Trading","Valuation","Accounting","Brain teasers","Mental math"];
+const AREAS=["How Finance Works","Fixed Income","Macro & Fed","Markets & Trading","Asset Management","Wealth Management","Valuation","Accounting","Brain teasers","Mental math"];
 const SEED={"Not started":0,"Weak":20,"Shaky":50,"Strong":85};
 // Topics and starting status from the Finance Technicals Dashboard (snapshot Dec 2)
 const T=[
@@ -22,7 +22,7 @@ const T=[
 ["mm","Mental math","×15 / ×25 tricks","Shaky"],
 ["b_rate","Brain teasers","Rate problems (machines)","Shaky"],["b_rope","Brain teasers","Burning ropes (45 min)","Shaky"],["b_hour","Brain teasers","Hourglasses (4 & 7 → 9)","Shaky"],
 ["b_coin","Brain teasers","Coins (30¢ / 35¢)","Weak"],["b_snail","Brain teasers","Snail in well","Weak"],["b_box","Brain teasers","Mislabeled boxes","Shaky"],
-["b_clock","Brain teasers","Clock hands overlap","Not started"],["b_misc","Brain teasers","Lily pad, jugs, clock angle","Strong"],["b_egg","Brain teasers","Egg drops & binary search","Not started"],["b_horse","Brain teasers","Tournaments & racing","Not started"],["b_switch","Brain teasers","Switches, states & hidden info","Not started"],["b_dice","Brain teasers","Dice & coin EV games","Not started"],["b_weigh","Brain teasers","Weighing & balance scales","Not started"],["b_count","Brain teasers","Counting shortcuts","Not started"],["b_speed","Brain teasers","Speed, rate & work","Not started"],["b_logic","Brain teasers","Truth-tellers & deduction","Not started"]];
+["b_clock","Brain teasers","Clock hands overlap","Not started"],["b_misc","Brain teasers","Lily pad, jugs, clock angle","Strong"],["b_egg","Brain teasers","Egg drops & binary search","Not started"],["b_horse","Brain teasers","Tournaments & racing","Not started"],["b_switch","Brain teasers","Switches, states & hidden info","Not started"],["b_dice","Brain teasers","Dice & coin EV games","Not started"],["b_weigh","Brain teasers","Weighing & balance scales","Not started"],["b_count","Brain teasers","Counting shortcuts","Not started"],["b_speed","Brain teasers","Speed, rate & work","Not started"],["b_logic","Brain teasers","Truth-tellers & deduction","Not started"],["hw_bank","How Finance Works","How banks make money","Not started"],["hw_ib","How Finance Works","Investment banking","Not started"],["hw_st","How Finance Works","Sales & trading","Not started"],["hw_am","How Finance Works","Asset managers","Not started"],["hw_hf","How Finance Works","Hedge funds","Not started"],["hw_pe","How Finance Works","Private equity","Not started"],["hw_wm","How Finance Works","Wealth management","Not started"],["hw_fit","How Finance Works","How it all connects","Not started"],["am_return","Asset Management","Return & risk","Not started"],["am_div","Asset Management","Diversification","Not started"],["am_alloc","Asset Management","Asset allocation","Not started"],["am_active","Asset Management","Active vs passive & benchmarks","Not started"],["am_fees","Asset Management","Fees & compounding","Not started"],["am_funds","Asset Management","Fund types","Not started"],["am_rebal","Asset Management","Rebalancing & the manager's day","Not started"],["wm_goals","Wealth Management","Goals, horizon & risk tolerance","Not started"],["wm_acct","Wealth Management","401(k) & IRA accounts","Not started"],["wm_tax","Wealth Management","Taxes on investing","Not started"],["wm_comp","Wealth Management","Compounding & saving early","Not started"],["wm_budget","Wealth Management","Emergency fund & debt first","Not started"],["wm_retire","Wealth Management","Retirement planning & the 4% rule","Not started"],["wm_infl","Wealth Management","Inflation & real returns","Not started"]];
 const TOP=Object.fromEntries(T.map(t=>[t[0],{id:t[0],area:t[1],name:t[2],seed:SEED[t[3]]}]));
 // Topics taught by a lesson stay out of rounds until that lesson unit is done
 const LOCK={a_acc:"three",a_bs:"three",a_da:"three",a_tx:"three",a_cfs:"three",a_sale:"three",a_link:"three",a_is:"three",a_gm:"three",a_ebit:"three",a_wc:"three",a_3s:"three",v_dcf:"dcf",v_wacc:"dcf",v_ev:"dcf",fi_dur:"bonds",fi_lowc:"bonds",fi_long:"bonds",fi_dv01:"bonds",fi_cvx:"bonds"};
@@ -246,7 +246,7 @@ const MISS_IV=[2,5],SRS_IV=[1,2,4,7,15,30],MM_IV=[2,4,7,14,30];
 const mDue=m=>m.due||addD(m.at||today(),1);
 const missDue=m=>mDue(m)<=today();
 const byDue=(a,b)=>mDue(a)<mDue(b)?-1:mDue(a)>mDue(b)?1:0;
-function missCorrect(q){const td=today();S.misses=(S.misses||[]).filter(m=>{if(m.q!==q)return true;if(mDue(m)>td)return true;const n=(m.n||0)+1;if(n>=3){S.stats.locked=(S.stats.locked||0)+1;return false}m.n=n;m.due=addD(td,MISS_IV[n-1]);return true})}
+function missCorrect(q){const td=today();S.misses=(S.misses||[]).filter(m=>{if(m.q!==q)return true;if(mDue(m)>td)return true;const n=(m.n||0)+1;if(n>=3){S.stats.locked=(S.stats.locked||0)+1;return false}m.n=n;m.vi=(m.vi||0)+1;m.due=addD(td,MISS_IV[n-1]);return true})}
 function srsEnter(t){if(!TOP[t])return;S.srs=S.srs||{};if(!S.srs[t])S.srs[t]={b:0,due:addD(today(),1)}}
 function srsAnswer(t,ok){if(!TOP[t])return;S.srs=S.srs||{};const e=S.srs[t];if(!e){S.srs[t]={b:0,due:addD(today(),1)};return}
   if(!ok){e.b=0;e.due=addD(today(),1);return}
@@ -302,7 +302,9 @@ const lqQ=text=>{const o=LQ.get(text),x=mk([o.t,2,o.qq[0],o.qq[1],o.qq[2]]);x.sa
 const isLQ=m=>!QTEXT.has(m.q)&&LQ.has(m.q);
 const QMAP=new Map(Q.map(q=>[q[2],q]));
 function missPlayable(m){return(QMAP.has(m.q)&&(unlocked(m.t)||m.ls))||isLQ(m)||!!(m.x&&(m.x.sa||(m.x.ch||[]).length))}
-function missToQ(m){const q=QMAP.get(m.q);if(q)return mk(q);if(LQ.has(m.q))return lqQ(m.q);if(m.x&&(m.x.sa||(m.x.ch||[]).length))return{t:m.t,d:m.x.d||1,q:m.q,right:m.a,ch:shuffle(m.x.ch||[]),why:m.x.why,sa:m.x.sa,tn:m.x.tn};return null}
+// A due miss comes back in a reworded form when we have one (VARIANTS), cycling through them; m.vi counts repeats.
+function variantQ(m){const vs=VARIANTS[m.q];if(!vs||!vs.length)return null;const v=vs[(m.vi||0)%vs.length],o=QMAP.get(m.q);return{t:m.t,d:o?o[1]:1,q:v[0],right:v[1][0],ch:shuffle(v[1]),why:v[2],sa:v[3]||null,orig:m.q}}
+function missToQ(m){const q=QMAP.get(m.q);if(q)return variantQ(m)||mk(q);if(LQ.has(m.q))return lqQ(m.q);if(m.x&&(m.x.sa||(m.x.ch||[]).length))return{t:m.t,d:m.x.d||1,q:m.q,right:m.a,ch:shuffle(m.x.ch||[]),why:m.x.why,sa:m.x.sa,tn:m.x.tn};return null}
 function reviewSets(){const ms=S.misses||[],P=ms.filter(missPlayable);return{ready:P.filter(missDue),wait:P.filter(m=>!missDue(m)),all:ms}}
 function startReview(){if(!reviewSets().ready.length){toast("Nothing due yet. Misses come back on a spaced schedule.");return}start("review")}
 const dueCount=()=>reviewSets().ready.length+dueTopics().length;
@@ -435,7 +437,7 @@ function renderPages(){
 }
 
 let skyOnce=false,skyArgs=[1,0];
-const TICK={"Fixed Income":"FI","Macro & Fed":"FED","Markets & Trading":"MKT","Valuation":"VAL","Accounting":"ACC","Brain teasers":"BRN","Mental math":"MTH"};
+const TICK={"Fixed Income":"FI","Macro & Fed":"FED","Markets & Trading":"MKT","How Finance Works":"HOW","Wealth Management":"WM","Asset Management":"AM","Valuation":"VAL","Accounting":"ACC","Brain teasers":"BRN","Mental math":"MTH"};
 function skyline(L,frac,W,H){
   const narrow=W<560,G=H-(narrow?78:46),tw=narrow?Math.round(W*.22):Math.min(200,Math.round(W*.22)),tx=narrow?0:8,fh=Math.floor((G-74)/10),top=G-10*fh,an=!skyOnce;let r=11;const rnd=()=>(r=r*16807%2147483647)/2147483647;
   const pop=d=>an?` class="pop" style="animation-delay:${d}ms"`:"";
@@ -560,8 +562,9 @@ function answer(k){
   $("life")?.remove();
   const ms=R.qt?Date.now()-R.qt:0;R.res.push(ok);S.stats.a++;ensureQuest();S.quest.a++;if(R.skill||R.mode==="lightning")R.times.push(ms);if(q.fact)trackFact(q.fact,ok,ms);if(R.mode==="mm:sharp"&&q.sid){const v=R.sk[q.sid]||(R.sk[q.sid]=[0,0]);v[1]++;if(ok)v[0]++}
   const cur=pts(q.t);let nv;
-  if(ok){R.ok++;R.combo++;R.best=Math.max(R.best,R.combo);S.stats.c++;S.quest.c=Math.max(S.quest.c||0,R.combo);const g=R.skill?(L?2:2+R.skill.level):(L?5:10*q.d)+(R.combo>=5?10:R.combo>=3?5:0);R.xp+=g;pop("+"+g);beep("ok");nv=Math.min(100,cur+(L?4:12+3*q.d));if(R.mode==="review")S.stats.rev=(S.stats.rev||0)+1;missCorrect(q.q)}
-  else{R.combo=0;if(idk){R.idk=(R.idk||0)+1;S.stats.idk=(S.stats.idk||0)+1}else beep("no");nv=Math.max(0,cur-(idk?5:L?3:8));if(!R.primer){S.misses=(S.misses||[]).filter(m=>m.q!==q.q);const mi={t:q.t,q:q.q,a:q.right,at:today(),n:0,due:addD(today(),1),src:R.mode==="lightning"?"Lightning":R.skill?"Math drill":R.mode==="quick"?"Daily desk":R.mode==="review"?"Review":R.boss?"Boss round":"Practice"};if(!QTEXT.has(q.q))mi.x={ch:q.ch||[],why:q.why||"",sa:q.sa||null,tn:q.tn||"",d:q.d||1};S.misses.push(mi);S.misses=S.misses.slice(-150)}}
+  if(ok){R.ok++;R.combo++;R.best=Math.max(R.best,R.combo);S.stats.c++;S.quest.c=Math.max(S.quest.c||0,R.combo);const g=R.skill?(L?2:2+R.skill.level):(L?5:10*q.d)+(R.combo>=5?10:R.combo>=3?5:0);R.xp+=g;pop("+"+g);beep("ok");nv=Math.min(100,cur+(L?4:12+3*q.d));if(R.mode==="review")S.stats.rev=(S.stats.rev||0)+1;missCorrect(q.orig||q.q)}
+  else{R.combo=0;if(idk){R.idk=(R.idk||0)+1;S.stats.idk=(S.stats.idk||0)+1}else beep("no");nv=Math.max(0,cur-(idk?5:L?3:8));if(!R.primer&&q.orig){const m0=(S.misses||[]).find(m=>m.q===q.orig);if(m0){m0.n=0;m0.vi=(m0.vi||0)+1;m0.due=addD(today(),1)}}
+  else if(!R.primer){S.misses=(S.misses||[]).filter(m=>m.q!==q.q);const mi={t:q.t,q:q.q,a:q.right,at:today(),n:0,due:addD(today(),1),src:R.mode==="lightning"?"Lightning":R.skill?"Math drill":R.mode==="quick"?"Daily desk":R.mode==="review"?"Review":R.boss?"Boss round":"Practice"};if(!QTEXT.has(q.q))mi.x={ch:q.ch||[],why:q.why||"",sa:q.sa||null,tn:q.tn||"",d:q.d||1};S.misses.push(mi);S.misses=S.misses.slice(-150)}}
   if(!R.primer)srsAnswer(q.t,ok);S.topics[q.t]=nv;R.delta[q.t]=(R.delta[q.t]||0)+(nv-cur);
   checkQuests();
   $("combo").textContent=R.combo>=2?`${R.combo}× combo`:"";
