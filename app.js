@@ -687,6 +687,7 @@ document.addEventListener("click",e=>{
   if(!R&&!LS){
     const g=e.target.closest("[data-go]");if(g){go(g.dataset.go,true);return}
     const tw=e.target.closest("[data-tower]");if(tw){sel=tw.dataset.tower;render();go("tower",true);return}
+    const la=e.target.closest("[data-larea]");if(la){lessonArea=la.dataset.larea;renderLessons();return}
     const fl=e.target.closest("[data-floor]");if(fl){sel=fl.dataset.floor;start("floor");return}
     const ac=e.target.closest("[data-act]");if(ac){const a=ac.dataset.act;if(a==="review")startReview();else if(a==="light")start("lightning");else if(a==="here")startHere();else if(a==="desk")start("quick");else if(a==="sharp"){if(dueSkills().length)start("mm:sharp");else toast("No skills due yet.")}else if(a==="facts")start("mm:facts");return}
     const ob=e.target.closest("[data-open]");if(ob){sel=ob.dataset.open;go("tower");render();setTimeout(()=>document.querySelector(".floor.sel")?.scrollIntoView({block:"start"}),60);return}
@@ -728,14 +729,14 @@ function renderLessons(){
       <div class="lbar"><i style="width:${d/n*100}%"></i></div><span class="note">${all?`All ${n} units done`:`${d} of ${n} done · Next: ${esc(L.units[d].title)}`}</span>
       <details class="ulist"><summary>See all ${n} units</summary><ol class="units">${L.units.map((u,i)=>`<li><button class="unit ${i<d?"done":i===d?"cur":"locked"}" data-lesson="${k}" data-unit="${i}" ${i>d?"disabled":""}><span class="un num">${i<d?"✓":i+1}</span><span>${esc(u.title)}</span>${i>d?`<span class="note">Locked</span>`:""}</button></li>`).join("")}</ol></details></div>
       <button class="go${all?" alt":""}" data-lesson="${k}" data-unit="${all?0:d}">${all?"Review":d?"Continue":"Start"}</button></div>`};
-  const next=nl?`<div class="lnext"><div><span class="tag">Up next</span><b>${esc(nl[1].name)} · unit ${Math.min(lessonDone(nl[0]),nl[1].units.length-1)+1}</b><span class="note">${esc(nl[1].units[Math.min(lessonDone(nl[0]),nl[1].units.length-1)].title)}</span></div><button class="go" data-lesson="${nl[0]}" data-unit="${lessonDone(nl[0])}">${lessonDone(nl[0])?"Continue":"Start"}</button></div>`:"";
+  const nu=nl?Math.min(lessonDone(nl[0]),nl[1].units.length-1):0;
+  const next=nl?`<div class="lnext"><div><span class="tag">Up next</span><b>${esc(nl[1].name)} · unit ${nu+1}</b><span class="note">${esc(nl[1].units[nu].title)}</span></div><button class="go" data-lesson="${nl[0]}" data-unit="${nu}">${nu?"Continue":"Start"}</button></div>`:"";
   const chips=`<div class="lchips" role="tablist" aria-label="Choose an area">${areas.map(a=>{const ls=ent.filter(([k,L])=>L.area===a),tot=ls.reduce((t,[k,L])=>t+L.units.length,0),dn=ls.reduce((t,[k,L])=>t+Math.min(lessonDone(k),L.units.length),0);
     return `<button class="chipb lchip" role="tab" data-larea="${esc(a)}" aria-pressed="${a===lessonArea}">${esc(a)}<small>${dn}/${tot}</small></button>`}).join("")}</div>`;
   const tiers=[...new Set(ent.filter(([k,L])=>L.area===lessonArea).map(([k,L])=>L.tier))].sort((x,y)=>x-y);
   const body=tiers.map(n=>`<div class="ltier"><span class="tag">Tier ${n} · ${esc(tierName(lessonArea,n))}${n>tierOpenN(lessonArea)?" · locked":""}</span></div>${ent.filter(([k,L])=>L.area===lessonArea&&L.tier===n).map(([k,L])=>row(k,L)).join("")}`).join("");
   $("lessons").innerHTML=next+chips+body;
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-larea]");if(b){lessonArea=b.dataset.larea;renderLessons()}});
 function startLesson(k,u){
   const unit=LESSONS[k]?.units[u];if(!unit||u>lessonDone(k)||!lessonOpen(k))return;migrate();
   clearInterval(tick);R=null;
