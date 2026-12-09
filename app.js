@@ -440,8 +440,21 @@ function renderPages(){
     return`<div class="cfl ${c} ${w}"><span class="cn">${l}</span><div class="ct"><b>${esc(t)}</b><span class="cw">${Array.from({length:W},(_,k)=>`<i class="${k<lit?"on":""}"></i>`).join("")}</span></div><span class="cx">${l===L?`<em>You</em>`:l<L?"✓":need(l).toLocaleString("en-US")+" XP"}</span></div>`}).reverse().join("")+`<div class="cbase"><span class="door"></span></div><p class="note" style="text-align:center;margin-top:10px">${L<TITLES.length?`${(need(L+1)-xp).toLocaleString("en-US")} XP to the ${esc(TITLES[L])} floor`:"Top floor. Nothing left to climb."}</p>`;}
   const units=Object.values(LESSONS).reduce((a,L)=>a+L.units.length,0),udone=Object.keys(LESSONS).reduce((a,k)=>a+Math.min(lessonDone(k),LESSONS[k].units.length),0);
   $("pstats").innerHTML=[["Rounds played",S.stats?.rounds||0],["Questions answered",S.stats?.a||0],["Right answers",S.stats?.c||0],["Accuracy",S.stats?.a?Math.round(100*S.stats.c/S.stats.a)+"%":"—"],["Lesson units",`${udone}/${units}`],["Math skills",`${passed}/${tot}`],["Bosses beaten",Object.keys(S.bosses||{}).length],["Lightning best",S.best?.light||0]].map(([k,v])=>`<div class="rstat"><b>${v}</b><span>${k}</span></div>`).join("");
+  renderTopicMap();
 }
 
+// Topic map: every topic as one square, weakest first, locked topics last. View-only.
+const TMAP_LV=[["t1","Weak (under 20%)"],["t2","Shaky (20–49%)"],["t3","Getting there (50–79%)"],["t4","Solid (80%+)"],["t0","Not unlocked yet"]];
+const tmapLv=id=>!topicOpen(id)||!unlocked(id)?"t0":pts(id)>=80?"t4":pts(id)>=50?"t3":pts(id)>=20?"t2":"t1";
+function renderTopicMap(){
+  const ts=T.map((t,i)=>({id:t[0],i,lv:tmapLv(t[0]),p:Math.round(pts(t[0]))}));
+  ts.sort((a,b)=>(a.lv==="t0")-(b.lv==="t0")||a.p-b.p||a.i-b.i);
+  const cnt={};ts.forEach(o=>{cnt[o.lv]=(cnt[o.lv]||0)+1});
+  const open=ts.length-(cnt.t0||0);
+  $("tmapSub").textContent=`${cnt.t4||0} of ${open} unlocked topics are solid. Weakest first, so the top-left is what to work on.`;
+  $("tmap").innerHTML=ts.map(o=>{const tp=TOP[o.id],tip=o.lv==="t0"?`${tp.name} (${tp.area}): not unlocked yet`:`${tp.name} (${tp.area}): ${o.p}%`;return`<i class="tm ${o.lv}" role="listitem" title="${esc(tip)}" aria-label="${esc(tip)}"></i>`}).join("");
+  $("tlegend").innerHTML=TMAP_LV.map(([c,l])=>`<span><i class="tm ${c}"></i>${l} <b>${cnt[c]||0}</b></span>`).join("");
+}
 let skyOnce=false,skyArgs=[1,0];
 const TICK={"Fixed Income":"FI","Macro & Fed":"FED","Sales & Trading":"S&T","How Finance Works":"HOW","Wealth Management":"WM","Asset Management":"AM","Valuation":"VAL","Accounting":"ACC","Brain teasers":"BRN","Mental math":"MTH"};
 function skyline(L,frac,W,H){

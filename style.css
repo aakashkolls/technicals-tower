@@ -399,3 +399,11 @@ button.go.alt{background:transparent;color:var(--ink)}
 
 /* public website: hide features that need Claude */
 .public .claude-only,.public #askp,.public #askc,.public #deeper{display:none}
+
+/* Topic map (Profile) */
+.tmapbox{margin-top:32px}
+.tmap{display:grid;grid-template-columns:repeat(auto-fill,22px);gap:5px;margin:14px 0}
+.tm{display:inline-block;width:22px;height:22px;border-radius:5px}
+.tm.t1{background:var(--bad)}.tm.t2{background:var(--lit);opacity:.45}.tm.t3{background:var(--lit)}.tm.t4{background:var(--good)}
+.tm.t0{background:transparent;border:1px dashed var(--line)}
+.tlegend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}.tlegend span{display:inline-flex;align-items:center;gap:6px}.tlegend .tm{width:14px;height:14px;border-radius:4px}.tlegend b{color:var(--ink)}
