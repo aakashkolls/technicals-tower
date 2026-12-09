@@ -308,7 +308,9 @@ function missToQ(m){const q=QMAP.get(m.q);if(q)return variantQ(m)||mk(q);if(LQ.h
 function reviewSets(){const ms=S.misses||[],P=ms.filter(missPlayable);return{ready:P.filter(missDue),wait:P.filter(m=>!missDue(m)),all:ms}}
 function startReview(){if(!reviewSets().ready.length){toast("Nothing due yet. Misses come back on a spaced schedule.");return}start("review")}
 const dueCount=()=>reviewSets().ready.length+dueTopics().length;
-function nextLesson(){const ls=Object.entries(LESSONS).filter(([k])=>lessonOpen(k));return ls.find(([k,L])=>{const d=lessonDone(k);return d>0&&d<L.units.length})||ls.find(([k,L])=>lessonDone(k)<L.units.length)}
+// Suggest lessons in the order that matches the recruiting priorities: S&T areas first, then the rest.
+const LESSON_PRIORITY=["Fixed Income","Macro & Fed","Markets & Trading","Brain teasers","How Finance Works","Asset Management","Wealth Management","Valuation","Accounting"];
+function nextLesson(){const pr=a=>{const i=LESSON_PRIORITY.indexOf(a);return i<0?99:i};const ls=Object.entries(LESSONS).filter(([k])=>lessonOpen(k)).sort((x,y)=>pr(x[1].area)-pr(y[1].area)||x[1].tier-y[1].tier);return ls.find(([k,L])=>{const d=lessonDone(k);return d>0&&d<L.units.length})||ls.find(([k,L])=>lessonDone(k)<L.units.length)}
 function startHere(){if(reviewSets().ready.length){start("review");return}if(dueTopics().length){start("quick");return}const lk=nextLesson();if(lk){startLesson(lk[0],lessonDone(lk[0]));return}start("quick")}
 function hereWhy(){if(reviewSets().ready.length)return"a review round";if(dueTopics().length)return"your Daily desk (topics are due)";const lk=nextLesson();return lk?`the ${LESSONS[lk[0]].name} lesson`:"your Daily desk"}
 
@@ -714,22 +716,26 @@ function creditLessons(){let ch=false;(S.misses||[]).forEach(m=>{if(QREN[m.q]){m
 let LS=null;
 const NEED={"Most bonds trade:":5,"Who brings a new bond issue to market?":2,"A preliminary prospectus is nicknamed a:":2,"After a bond is sold, who pays the coupons and keeps the records for the issuer?":2,"The firm that risks its own capital holding bonds in inventory is a:":5,"Buying a bond online, the dealer markup is usually:":5,"At any maturity, Treasuries yield less than corporates mainly because they are:":6,"A 5¼% coupon bond pays how many dollars of interest a year?":4,"A 7% coupon bond pays semiannually. How many dollars per payment?":4,"A bond is quoted at 97. What does one bond cost, in dollars?":7,"You buy a 6% bond exactly 3 months after its last coupon. How much accrued interest do you pay the seller, in dollars?":7,"You paid $1,080 for a bond that gets called at par. Principal lost per bond, in dollars?":8,"Yields move from 6.00% to 6.12%. How many basis points is that?":9};
 const taught=q=>{const n=NEED[q];if(n&&lessonDone("bonds")<n)return false;const t=TAUGHT.get(q);return !t||lessonDone(t.k)>t.u};
+let lessonArea=null;
 function renderLessons(){
-  const card=(k,L)=>{const n=L.units.length;
-    if(!lessonOpen(k)){const pa=L.tier-1,pv=Math.round(tierAvg(L.area,pa));
-      return `<div class="lcard lock"><div class="lhead"><div><h3>${esc(L.name)}</h3><p class="note">${esc(L.blurb)}</p></div><div class="lpct num">${pv}%</div></div>
-      <div class="lbar"><i style="width:${Math.min(100,pv/75*100)}%"></i></div><span class="note">${unlockHow(L.area,L.tier)}</span>
-      <button class="go alt" disabled>Locked</button></div>`}
+  const ent=Object.entries(LESSONS),areas=AREAS.filter(a=>ent.some(([k,L])=>L.area===a));
+  const nl=nextLesson();
+  if(!lessonArea||!areas.includes(lessonArea))lessonArea=nl?nl[1].area:areas[0];
+  const row=(k,L)=>{const n=L.units.length;
+    if(!lessonOpen(k))return `<div class="lrow lock"><div class="lmain"><b>🔒 ${esc(L.name)}</b><span class="note">${unlockHow(L.area,L.tier)}</span></div></div>`;
     const d=Math.min(lessonDone(k),n),all=d>=n;
-    return `<div class="lcard"><div class="lhead"><div><h3>${esc(L.name)}</h3><p class="note">${esc(L.blurb)}</p></div><div class="lpct num">${Math.round(d/n*100)}%</div></div>
-    <div class="lbar"><i style="width:${d/n*100}%"></i></div><span class="note">${all?`All ${n} units done.`:`${d} of ${n} done. Next: ${esc(L.units[d].title)}`}</span>
-    <button class="go${all?" alt":""}" data-lesson="${k}" data-unit="${all?0:d}">${all?"Review from the start":d?"Continue unit "+(d+1):"Start unit 1"}</button>
-    <details class="ulist"><summary>See all ${n} units</summary><ol class="units">${L.units.map((u,i)=>`<li><button class="unit ${i<d?"done":i===d?"cur":"locked"}" data-lesson="${k}" data-unit="${i}" ${i>d?"disabled":""}><span class="un num">${i<d?"✓":i+1}</span><span>${esc(u.title)}</span>${i>d?`<span class="note">Locked</span>`:""}</button></li>`).join("")}</ol></details></div>`};
-  const ent=Object.entries(LESSONS);
-  $("lessons").innerHTML=AREAS.filter(a=>ent.some(([k,L])=>L.area===a)).map(a=>{
-    const tiers=[...new Set(ent.filter(([k,L])=>L.area===a).map(([k,L])=>L.tier))].sort((x,y)=>x-y);
-    return `<h2 class="sec lareah">${esc(a)}</h2>`+tiers.map(n=>`<div class="ltier"><span class="tag">Tier ${n} · ${esc(tierName(a,n))}${n>tierOpenN(a)?" · locked":""}</span></div><div class="lgrid">${ent.filter(([k,L])=>L.area===a&&L.tier===n).map(([k,L])=>card(k,L)).join("")}</div>`).join("")}).join("");
+    return `<div class="lrow"><div class="lmain"><b>${esc(L.name)}</b><span class="note">${esc(L.blurb)}</span>
+      <div class="lbar"><i style="width:${d/n*100}%"></i></div><span class="note">${all?`All ${n} units done`:`${d} of ${n} done · Next: ${esc(L.units[d].title)}`}</span>
+      <details class="ulist"><summary>See all ${n} units</summary><ol class="units">${L.units.map((u,i)=>`<li><button class="unit ${i<d?"done":i===d?"cur":"locked"}" data-lesson="${k}" data-unit="${i}" ${i>d?"disabled":""}><span class="un num">${i<d?"✓":i+1}</span><span>${esc(u.title)}</span>${i>d?`<span class="note">Locked</span>`:""}</button></li>`).join("")}</ol></details></div>
+      <button class="go${all?" alt":""}" data-lesson="${k}" data-unit="${all?0:d}">${all?"Review":d?"Continue":"Start"}</button></div>`};
+  const next=nl?`<div class="lnext"><div><span class="tag">Up next</span><b>${esc(nl[1].name)} · unit ${Math.min(lessonDone(nl[0]),nl[1].units.length-1)+1}</b><span class="note">${esc(nl[1].units[Math.min(lessonDone(nl[0]),nl[1].units.length-1)].title)}</span></div><button class="go" data-lesson="${nl[0]}" data-unit="${lessonDone(nl[0])}">${lessonDone(nl[0])?"Continue":"Start"}</button></div>`:"";
+  const chips=`<div class="lchips" role="tablist" aria-label="Choose an area">${areas.map(a=>{const ls=ent.filter(([k,L])=>L.area===a),tot=ls.reduce((t,[k,L])=>t+L.units.length,0),dn=ls.reduce((t,[k,L])=>t+Math.min(lessonDone(k),L.units.length),0);
+    return `<button class="chipb lchip" role="tab" data-larea="${esc(a)}" aria-pressed="${a===lessonArea}">${esc(a)}<small>${dn}/${tot}</small></button>`}).join("")}</div>`;
+  const tiers=[...new Set(ent.filter(([k,L])=>L.area===lessonArea).map(([k,L])=>L.tier))].sort((x,y)=>x-y);
+  const body=tiers.map(n=>`<div class="ltier"><span class="tag">Tier ${n} · ${esc(tierName(lessonArea,n))}${n>tierOpenN(lessonArea)?" · locked":""}</span></div>${ent.filter(([k,L])=>L.area===lessonArea&&L.tier===n).map(([k,L])=>row(k,L)).join("")}`).join("");
+  $("lessons").innerHTML=next+chips+body;
 }
+document.addEventListener("click",e=>{const b=e.target.closest("[data-larea]");if(b){lessonArea=b.dataset.larea;renderLessons()}});
 function startLesson(k,u){
   const unit=LESSONS[k]?.units[u];if(!unit||u>lessonDone(k)||!lessonOpen(k))return;migrate();
   clearInterval(tick);R=null;

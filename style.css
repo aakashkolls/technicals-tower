@@ -389,3 +389,14 @@ button.go.alt{background:transparent;color:var(--ink)}
 .mmx{margin:0 0 14px}.mmx .btns{gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .hm{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;max-width:440px;margin:10px 0}.hm span{aspect-ratio:1;border-radius:2px;font-size:9px;display:flex;align-items:center;justify-content:center;color:var(--mute);min-width:0}.hm .hl{background:none}.hm .h0{background:var(--line)}.hm .h1{background:rgba(23,166,115,.5)}.hm .h2{background:rgba(255,210,63,.75)}.hm .h3{background:rgba(255,150,70,.9)}.hm .h4{background:rgba(255,92,80,.95)}
 .hdue{font-weight:700;opacity:1!important}
+
+/* Lessons page: up-next card, area tabs, slim rows */
+.lnext{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--lit);border-radius:16px;padding:16px 20px;margin:12px 0}
+.lnext>div{display:flex;flex-direction:column;gap:2px}.lnext b{font-size:18px}
+.lchips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 10px;margin:6px 0 4px}
+.lchip{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}.lchip small{opacity:.7;font-weight:600}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:10px}
+.lrow .lmain{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}.lrow .lmain>b{font-size:17px}
+.lrow .go{flex:none;min-width:110px}.lrow .lbar{margin:2px 0}
+.lrow.lock{opacity:.7;padding:10px 18px}.lrow.lock .lmain{gap:2px}.lrow.lock .lmain>b{font-size:15px}
+@media(max-width:560px){.lrow:not(.lock),.lnext{flex-direction:column;align-items:stretch}.lrow .go,.lnext .go{width:100%}}
