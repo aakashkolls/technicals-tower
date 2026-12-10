@@ -529,10 +529,8 @@ function renderPages(){
   const L=lvl(S.xp||0),lo=need(L),hi=need(L+1);
   $("aLvl").textContent=`Lv ${L} · ${title(L)}`;$("aBar").style.width=Math.min(100,((S.xp-lo)/(hi-lo))*100)+"%";
   const rv=reviewSets(),rt=revToday();$("revCnt").hidden=!rt.length;$("revCnt").textContent=rt.length;
-  {$("starthere").title="Runs "+hereWhy()}
+  {$("starthere").title="Runs "+hereWhy();$("hWhy").textContent="Runs "+hereWhy()}
   // home
-  $("upnext").innerHTML=upNext().slice(0,2).map((x,i)=>`<li class="step"><span class="sn">${i+1}</span><div class="sx"><b>${esc(x.t)}</b><p>${esc(x.s)}</p></div>${x.b}</li>`).join("");
-  {ensureQuest();const qd=QUESTS.filter(([k])=>S.quest.done.includes(k)).length;$("questSum").textContent=`${qd} of ${QUESTS.length} done, 40 XP each`}
   // math
   const passed=Object.keys(MMS).filter(mmPassed).length,tot=Object.keys(MMS).length,openN=MM_LEVELS.filter(x=>mmOpen(x.n)).length;
   $("mathSum").innerHTML=`<span class="bigp">Level ${openN} <span class="note">of ${MM_LEVELS.length}</span></span><div class="bar"><i style="width:${passed/tot*100}%"></i></div><span class="note">${passed} of ${tot} skills passed</span>`;
@@ -618,12 +616,11 @@ function render(){
   $("hBar").style.width=Math.min(100,((S.xp-lo)/(hi-lo))*100)+"%";
   $("hXp").textContent=L<TITLES.length?`Floor ${L} of 10. ${(S.xp||0).toLocaleString("en-US")} XP, ${(hi-(S.xp||0)).toLocaleString("en-US")} to ${title(L+1)}.`:`Top floor. ${(S.xp||0).toLocaleString("en-US")} XP.`;
   skyArgs=[Math.min(L,10),L<TITLES.length?Math.max(0,Math.min(1,((S.xp||0)-lo)/(hi-lo))):1];drawSky();
-  $("hStreak").textContent=S.streak?.n||0;homeTape();
+  $("hStreak").textContent=S.streak?.n||0;
   $("hAcc").textContent=S.stats?.a?Math.round(100*S.stats.c/S.stats.a)+"%":"—";
   {const ot=T.filter(t=>topicOpen(t[0]));$("hLit").textContent=ot.filter(t=>stars(pts(t[0]))===3).length+"/"+ot.length}
   
   $("mute").textContent=muted?"Sound off":"Sound on";$("mute").setAttribute("aria-pressed",String(!muted));
-  $("quests").innerHTML=QUESTS.map(([k,label,goal])=>{const v=Math.min(goal,S.quest[k]||0),done=S.quest.done.includes(k);return`<div class="qt${done?" done":""}"><span class="qck">${done?"✓":""}</span><b>${label}</b><span class="num">${v}/${goal}</span><div class="qbar"><i style="width:${v/goal*100}%"></i></div></div>`}).join("");
   $("lbest").textContent=S.best?.light?`Lightning best: ${S.best.light} right in 60s`:"Lightning: as many mental math and bps questions as you can in 60 seconds.";
   document.querySelector(".tgrid").append($("detail"));
   $("floors").innerHTML=AREAS.map(a=>{const ids=inArea(a);const done=ids.filter(i=>stars(pts(i))===3).length;
@@ -986,7 +983,7 @@ sky();
 try{const l=JSON.parse(localStorage.getItem("tt-save")||"null");if(l&&typeof l==="object")S=Object.assign(S,l)}catch(e){}
 creditLessons();
 render();go(location.hash.slice(1)||"home");
-const skyRO=new ResizeObserver(()=>drawSky());skyRO.observe($("hSky"));
+
 $("saveNote").textContent="Connecting your save…";
 (async()=>{
   try{
