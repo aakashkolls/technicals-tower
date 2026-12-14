@@ -531,6 +531,7 @@ function renderPages(){
   const rv=reviewSets(),rt=revToday();$("revCnt").hidden=!rt.length;$("revCnt").textContent=rt.length;
   {$("starthere").title="Runs "+hereWhy();$("hWhy").textContent="Runs "+hereWhy()}
   // home
+  $("upnext").innerHTML=upNext().slice(0,2).map((x,i)=>`<li class="step"><span class="sn">${i+1}</span><div class="sx"><b>${esc(x.t)}</b><p>${esc(x.s)}</p></div>${x.b}</li>`).join("");
   // math
   const passed=Object.keys(MMS).filter(mmPassed).length,tot=Object.keys(MMS).length,openN=MM_LEVELS.filter(x=>mmOpen(x.n)).length;
   $("mathSum").innerHTML=`<span class="bigp">Level ${openN} <span class="note">of ${MM_LEVELS.length}</span></span><div class="bar"><i style="width:${passed/tot*100}%"></i></div><span class="note">${passed} of ${tot} skills passed</span>`;
@@ -983,6 +984,7 @@ sky();
 try{const l=JSON.parse(localStorage.getItem("tt-save")||"null");if(l&&typeof l==="object")S=Object.assign(S,l)}catch(e){}
 creditLessons();
 render();go(location.hash.slice(1)||"home");
+new ResizeObserver(()=>drawSky()).observe($("hSky"));
 
 $("saveNote").textContent="Connecting your save…";
 (async()=>{
